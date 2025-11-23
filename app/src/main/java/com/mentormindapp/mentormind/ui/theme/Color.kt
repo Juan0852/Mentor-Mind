@@ -29,7 +29,7 @@ val md_theme_light_onSecondaryContainer = DeepGray         // Texto sobre second
 val md_theme_light_tertiary = SoftPeach                    // Color alternativo para chips, detalles o ilustraciones
 val md_theme_light_onTertiary = DeepGray                   // Texto sobre tertiary
 
-val md_theme_light_background = LightGray                  // Fondo general de la app
+val md_theme_light_background: Color = LightGray                  // Fondo general de la app
 val md_theme_light_onBackground = DeepGray                 // Texto principal sobre el fondo
 
 val md_theme_light_surface = Color.White                   // Superficies como Cards y diálogos
