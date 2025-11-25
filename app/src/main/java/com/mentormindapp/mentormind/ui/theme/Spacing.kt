@@ -1,4 +1,4 @@
-package com.mentormindapp.mentormind.ui.theme
+ package com.mentormindapp.mentormind.ui.theme
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
