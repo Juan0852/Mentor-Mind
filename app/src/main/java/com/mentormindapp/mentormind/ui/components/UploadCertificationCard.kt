@@ -28,13 +28,13 @@ fun UploadCertificationCard() {
 
     Column(
         modifier = Modifier
-            .clickable { /* acción de subir archivo */ }
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
         Box(
             modifier = Modifier
+                .clickable { /* acción de subir archivo */ }
                 .height(84.dp)
                 .width(108.dp)
                 .background(
