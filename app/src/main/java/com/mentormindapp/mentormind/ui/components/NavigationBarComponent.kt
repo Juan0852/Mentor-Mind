@@ -12,8 +12,10 @@ import androidx.compose.ui.graphics.Color
 fun NavigationBarComponent(
     title: String,
     modifier: Modifier = Modifier,
+
     // Acción para el botón izquierdo (flecha de retroceso)
     onBackClicked: (() -> Unit)? = null,
+
     // Slot para las acciones de la derecha (donde inyectaremos el carrito)
     actions: @Composable () -> Unit
 ) {
@@ -21,6 +23,7 @@ fun NavigationBarComponent(
         modifier = modifier,
         title = { Text(text = title) },
         colors = TopAppBarDefaults.topAppBarColors(
+
             // Ejemplo de personalización de color de la barra
             containerColor = Color.White,
             titleContentColor = MaterialTheme.colorScheme.onSurface

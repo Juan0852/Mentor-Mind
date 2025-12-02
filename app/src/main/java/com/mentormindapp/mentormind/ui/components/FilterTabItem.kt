@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mentormindapp.mentormind.domain.model.FilterTab
 
@@ -60,7 +61,9 @@ import com.mentormindapp.mentormind.domain.model.FilterTab
         ) {
             Text(
                 text = tab.label,
-                style = MaterialTheme.typography.titleLarge,  //CAMBIAR TAMAÑO DE TEXT
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 color = textColor,
             )
 
