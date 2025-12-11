@@ -1,0 +1,72 @@
+package com.mentormindapp.mentormind.ui.components.bottomBar
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Icon
+import androidx.compose.ui.tooling.preview.Preview
+import com.mentormindapp.mentormind.R
+import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
+
+@Composable
+fun CutoutButton(
+    modifier: Modifier = Modifier,
+    iconRes: Int,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+) {
+    val selectedColor = MaterialTheme.colorScheme.secondary
+    val defaultColor = MaterialTheme.colorScheme.onSurfaceVariant
+
+    val bgColor by animateColorAsState(
+        targetValue = if (isSelected) selectedColor else defaultColor,
+        label = "CutoutButtonAnimation"
+    )
+
+    Box(
+        modifier = modifier
+            .size(48.dp)                     // Ajusta el tamaño que quieras
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painter = painterResource(id = iconRes),
+            contentDescription = null,
+            tint = bgColor,
+            modifier = Modifier.size(26.dp)
+        )
+    }
+}
+
+@Preview
+@Composable
+fun CutoutButtonPreview() {
+    MentorMindTheme {
+        Row (modifier = Modifier.background(MaterialTheme.colorScheme.background)){
+            var selected by remember { mutableStateOf(false) }
+
+            CutoutButton(
+                iconRes = R.drawable.ic_profile,
+                isSelected = selected,
+                onClick = { selected = !selected }
+            )
+            CutoutButton(
+                iconRes = R.drawable.ic_home,
+                isSelected = selected,
+                onClick = { selected = !selected }
+            )
+        }
+    }
+}
+

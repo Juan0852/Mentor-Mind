@@ -27,7 +27,13 @@ private val LightColors = lightColorScheme(
     onSurface = md_theme_light_onSurface,                       // Texto sobre las superficies
 
     error = md_theme_light_error,                               // Elementos que indican error
-    onError = md_theme_light_onError                            // Texto dentro de error
+    onError = md_theme_light_onError,                            // Texto dentro de error
+
+
+    surfaceContainerHigh = md_theme_light_surfaceContainerHigh,
+    onSurfaceVariant = md_theme_light_onSurfaceVariant,
+
+    outlineVariant = md_theme_light_outlineVariant,
 )
 
 // Aplicación global del tema Material 3
@@ -36,9 +42,9 @@ fun MentorMindTheme(
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
-        colorScheme = LightColors,    // Esquema de colores del tema claro
-        typography = Typography,   // Tipografías globales (se define en Type.kt)
-        shapes = AppShapes,           // Esquinas y formas (en Shapes.kt)
-        content = content             // Contenido de la app
+        colorScheme = LightColors,
+        typography = Typography,
+        shapes = AppShapes,
+        content = content
     )
 }
