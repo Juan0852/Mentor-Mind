@@ -1,4 +1,4 @@
-package com.mentormindapp.mentormind.ui.components.TextFields
+package com.mentormindapp.mentormind.ui.components.textFields
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

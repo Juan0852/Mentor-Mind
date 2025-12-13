@@ -1,4 +1,4 @@
-package com.mentormindapp.mentormind.ui.components.Buttons
+package com.mentormindapp.mentormind.ui.components.buttons
 
 // Tipos de botones disponibles en MentorMind.
 // Nota: Esto define SOLO la intención visual del botón (El Color)

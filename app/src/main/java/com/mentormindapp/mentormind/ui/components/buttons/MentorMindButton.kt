@@ -1,4 +1,4 @@
-package com.mentormindapp.mentormind.ui.components.Buttons
+package com.mentormindapp.mentormind.ui.components.buttons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
 
 @Composable
-fun MMButton(
+fun MentorMindButton(
     text: String,
     type: MMButtonType,
     modifier: Modifier = Modifier,
@@ -63,7 +63,7 @@ fun MMButton(
 
 @Preview(showBackground = true)
 @Composable
-fun MMButtonPreview() {
+fun MentorMindButtonPreview() {
     MentorMindTheme {    // Usa el theme que creaste
         Column(
             modifier = Modifier
@@ -71,25 +71,25 @@ fun MMButtonPreview() {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
 
-            MMButton(
+            MentorMindButton(
                 text = "Primary",
                 type = MMButtonType.Primary,
                 onClick = {}
             )
 
-            MMButton(
+            MentorMindButton(
                 text = "Secondary",
                 type = MMButtonType.Secondary,
                 onClick = {}
             )
 
-            MMButton(
+            MentorMindButton(
                 text = "Tertiary",
                 type = MMButtonType.Tertiary,
                 onClick = {}
             )
 
-            MMButton(
+            MentorMindButton(
                 text = "Disabled",
                 type = MMButtonType.Primary,
                 enabled = false,

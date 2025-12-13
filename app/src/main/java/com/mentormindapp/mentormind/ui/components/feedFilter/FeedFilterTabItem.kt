@@ -1,4 +1,4 @@
-package com.mentormindapp.mentormind.ui.components
+package com.mentormindapp.mentormind.ui.components.feedFilter
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -16,36 +16,38 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.mentormindapp.mentormind.domain.model.FilterTab
-
 
 @Composable
- fun FilterTabItem(
-    tab: FilterTab,
-    isSelected: Boolean,
-    onClick: () -> Unit,
+fun FeedFilterTabItem(
+    filter: FeedFilter,          // Enum del filtro (lleva el label)
+    isSelected: Boolean,          // Indica si este tab está seleccionado
+    onClick: () -> Unit,          // Notifica al padre que se ha pulsado
     modifier: Modifier = Modifier
 ) {
+
+    // Color de fondo animado según selección
     val backgroundColor by animateColorAsState(
         targetValue = if (isSelected) {
             MaterialTheme.colorScheme.tertiary
         } else {
-            Color.Transparent    //CAMBIAR
+            Color.Transparent
         },
         animationSpec = tween(durationMillis = 200),
-        label = "tab_background"
+        label = "feed_filter_tab_background"
     )
 
+    // Color del texto animado según selección
     val textColor by animateColorAsState(
         targetValue = if (isSelected) {
-            Color.White   //CAMBIAR
+            Color.White
         } else {
-            Color(0xFFBDBDBD)   //CAMBIAR
+            Color(0xFFBDBDBD)
         },
         animationSpec = tween(durationMillis = 200),
-        label = "tab_text_color"
+        label = "feed_filter_tab_text_color"
     )
 
+    // Contenedor Material clickeable
     Surface(
         onClick = onClick,
         modifier = modifier
@@ -54,20 +56,22 @@ import com.mentormindapp.mentormind.domain.model.FilterTab
         color = backgroundColor,
         shape = MaterialTheme.shapes.medium
     ) {
+
+        // Contenedor interno para centrar el texto
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
+
+            // Texto obtenido directamente del enum
             Text(
-                text = tab.label,
+                text = filter.label,
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                color = textColor,
+                color = textColor
             )
-
         }
     }
 }
-

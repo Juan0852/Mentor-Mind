@@ -1,4 +1,4 @@
-package com.mentormindapp.mentormind.ui.components
+package com.mentormindapp.mentormind.ui.components.userRoleExplanation
 
 
 import androidx.compose.foundation.border
@@ -28,7 +28,7 @@ import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
 
 
 @Composable
-fun UserRolePanel(
+fun UserRoleExplanation(
     titleRol: String,
     descriptionRol: String,
     titleRolColor: Color,
@@ -90,7 +90,7 @@ fun UserRolePanel(
                     Text(
                         text = descriptionRol,
                         style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(vertical = 2.dp)
                     )
                 }
@@ -103,11 +103,11 @@ fun UserRolePanel(
 @Composable
 fun PreviewPanelRole() {
     MentorMindTheme {
-        UserRolePanel(
+        UserRoleExplanation(
             titleRol = "Profesor",
             descriptionRol = " 1. Da tutorias\n 2. Publica Proyectos\n 3. Sube Material ",
             titleRolColor = MaterialTheme.colorScheme.primary,
-            iconRole = painterResource(id = R.drawable.iconteacher),
+            iconRole = painterResource(id = R.drawable.ic_teacher),
             iconRoleColor = MaterialTheme.colorScheme.primary
         )
     }
@@ -117,11 +117,11 @@ fun PreviewPanelRole() {
 @Composable
 fun PreviewPanelRole2() {
     MentorMindTheme {
-        UserRolePanel(
+        UserRoleExplanation(
             titleRol = "Estudiante",
             descriptionRol = " 1. Recibe tutorias\n 2. Sube de rangos\n 3. Participa en proyectos ",
             titleRolColor = MaterialTheme.colorScheme.secondary,
-            iconRole = painterResource(id = R.drawable.iconstudent),
+            iconRole = painterResource(id = R.drawable.ic_student),
             iconRoleColor = MaterialTheme.colorScheme.secondary
         )
     }
