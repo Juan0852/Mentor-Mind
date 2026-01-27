@@ -31,67 +31,58 @@ import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
 fun UserRoleExplanation(
     titleRol: String,
     descriptionRol: String,
-    titleRolColor: Color,
-    iconRole: Painter,
-    iconRoleColor: Color
+    accentColor: Color, // Color unificado para título e icono
+    iconRole: Painter
 ) {
-
-// 1. Contenedor Card (Fondo blanco, esquinas redondeadas, sombra)
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .border(
-                width = 1.dp, // Grosor del delineado
-                color = MaterialTheme.colorScheme.onBackground, // Color del delineado
-                shape = MaterialTheme.shapes.small // Usamos la misma forma
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant, // Usamos un color de borde más sutil
+                shape = MaterialTheme.shapes.small
             ),
         shape = MaterialTheme.shapes.small,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.onSecondary // Usa el color de fondo de tu tema
+            containerColor = MaterialTheme.colorScheme.surface // Color de fondo estándar de Card
         )
-
     ) {
-        // Contenido dentro de la tarjeta (Organizado en Columna Vertical)
         Column(modifier = Modifier.padding(20.dp)) {
 
-            // 2. Título "Profesor"
+            // Título: Usa accentColor
             Text(
                 text = titleRol,
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.titleLarge,
-                color = titleRolColor,
+                color = accentColor,
                 modifier = Modifier
                     .padding(bottom = 12.dp)
                     .fillMaxWidth()
             )
 
-            // 3. Cuerpo: Row (Organizador Horizontal para Icono + Lista)
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp), // Espacio entre elementos
-                verticalAlignment = Alignment.Top // Alinea el contenido al inicio
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.Top
             ) {
 
-                // 4. Ícono del Maletín
+                // Icono: Usa accentColor
                 Icon(
-                    painter = iconRole, // Usamos un ícono de Material Design por simplicidad
-                    contentDescription = "Icono de Rol Profesor",
-                    tint = iconRoleColor,
+                    painter = iconRole,
+                    contentDescription = "Icono de Rol $titleRol",
+                    tint = accentColor,
                     modifier = Modifier
                         .width(50.dp)
                         .height(45.dp)
                 )
 
-                // 5. Descripcion (Organizado en otra Columna Vertical)
-                Column(
-                    // Ocupa el espacio restante
-                    modifier = Modifier.weight(1f)
-                ) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = descriptionRol,
-                        style = MaterialTheme.typography.titleLarge,
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.bodyLarge, // Cambiado a bodyLarge para mejor contraste con el título
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(vertical = 2.dp)
+                        modifier = Modifier.padding(vertical = 2.dp).fillMaxWidth()
                     )
                 }
             }
@@ -105,10 +96,9 @@ fun PreviewPanelRole() {
     MentorMindTheme {
         UserRoleExplanation(
             titleRol = "Profesor",
-            descriptionRol = " 1. Da tutorias\n 2. Publica Proyectos\n 3. Sube Material ",
-            titleRolColor = MaterialTheme.colorScheme.primary,
-            iconRole = painterResource(id = R.drawable.ic_teacher),
-            iconRoleColor = MaterialTheme.colorScheme.primary
+            descriptionRol = "1. Da tutorías\n2. Publica Proyectos\n3. Sube Material",
+            accentColor = MaterialTheme.colorScheme.primary,
+            iconRole = painterResource(id = R.drawable.ic_teacher)
         )
     }
 }
@@ -119,10 +109,9 @@ fun PreviewPanelRole2() {
     MentorMindTheme {
         UserRoleExplanation(
             titleRol = "Estudiante",
-            descriptionRol = " 1. Recibe tutorias\n 2. Sube de rangos\n 3. Participa en proyectos ",
-            titleRolColor = MaterialTheme.colorScheme.secondary,
-            iconRole = painterResource(id = R.drawable.ic_student),
-            iconRoleColor = MaterialTheme.colorScheme.secondary
+            descriptionRol = "1. Recibe tutorías\n2. Sube de rangos\n3. Participa en proyectos",
+            accentColor = MaterialTheme.colorScheme.secondary, // Un solo color
+            iconRole = painterResource(id = R.drawable.ic_student)
         )
     }
 }
