@@ -1,9 +1,16 @@
 package com.mentormindapp.mentormind.ui.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.mentormindapp.mentormind.ui.screens.auth.login.LoginScreen
 import com.mentormindapp.mentormind.ui.screens.onboarding.pages.OnboardingScreen
 import com.mentormindapp.mentormind.ui.screens.splash.SplashScreen
 
@@ -17,6 +24,7 @@ fun AppNavGraph(
     ) {
 
         composable(NavRoutes.SPLASH) {
+            // TODO(unfinished): Resolver destino real desde sesión/onboarding persistido.
             SplashScreen(
                 onNavigate = {
                     navController.navigate(NavRoutes.ONBOARDING) {
@@ -27,11 +35,51 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.ONBOARDING) {
+            // TODO(unfinished): Persistir onboarding completado antes de navegar.
             OnboardingScreen(
                 onFinish = {
-
+                    navController.navigate(NavRoutes.LOGIN) {
+                        popUpTo(NavRoutes.ONBOARDING) { inclusive = true }
+                    }
                 }
             )
         }
+
+        composable(NavRoutes.LOGIN) {
+            // TODO(unfinished): Reemplazar navegación mock por flujo real de autenticación.
+            LoginScreen(
+                onLoginClick = {
+                    navController.navigate(NavRoutes.FEED) {
+                        popUpTo(NavRoutes.LOGIN) { inclusive = true }
+                    }
+                },
+                onRegisterClick = {
+                    navController.navigate(NavRoutes.REGISTER)
+                }
+            )
+        }
+
+        composable(NavRoutes.REGISTER) {
+            // TODO(unfinished): Reemplazar placeholder por RegisterScreen real.
+            PlaceholderScreen(text = "Register Screen (unfinished)")
+        }
+
+        composable(NavRoutes.FEED) {
+            // TODO(unfinished): Reemplazar placeholder por FeedScreen real.
+            PlaceholderScreen(text = "Feed Screen (unfinished)")
+        }
+    }
+}
+
+@Composable
+private fun PlaceholderScreen(text: String) {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium
+        )
     }
 }

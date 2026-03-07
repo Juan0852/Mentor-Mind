@@ -15,9 +15,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -30,6 +35,7 @@ import com.mentormindapp.mentormind.R
 import com.mentormindapp.mentormind.ui.components.buttons.MMButtonType
 import com.mentormindapp.mentormind.ui.components.buttons.MentorMindButton
 import com.mentormindapp.mentormind.ui.components.buttons.SocialMediaButton
+import com.mentormindapp.mentormind.ui.components.passwordRulesInfoMenu.PasswordRulesInfoMenu
 import com.mentormindapp.mentormind.ui.components.textDivider.TextDivider
 import com.mentormindapp.mentormind.ui.components.textFields.MentorMindPasswordTextField
 import com.mentormindapp.mentormind.ui.components.textFields.MentorMindTextField
@@ -46,29 +52,46 @@ fun LoginScreen(
 ) {
     val uiState = viewModel.uiState.collectAsState().value
     val form = uiState.form
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    LoginScreenContent(
-        form = form,
-        isPasswordRulesExpanded = uiState.isPasswordRulesExpanded,
-        onEmailChange = viewModel::onEmailChanged,
-        onPasswordChange = viewModel::onPasswordChanged,
-        onLoginClick = {
-            if (viewModel.onLoginClicked()) {
-                onLoginClick()
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is LoginUiEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.message)
             }
-        },
-        onPasswordRulesExpand = { viewModel.onPasswordRulesExpandedChange(true) },
-        onPasswordRulesDismiss = { viewModel.onPasswordRulesExpandedChange(false) },
-        onForgotPasswordClick = onForgotPasswordClick,
-        onGoogleClick = onGoogleClick,
-        onFacebookClick = onFacebookClick,
-        onRegisterClick = onRegisterClick
-    )
+        }
+    }
+
+    Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+    ) { innerPadding ->
+        LoginScreenContent(
+            form = form,
+            isLoading = uiState.isLoading,
+            isPasswordRulesExpanded = uiState.isPasswordRulesExpanded,
+            onEmailChange = viewModel::onEmailChanged,
+            onPasswordChange = viewModel::onPasswordChanged,
+            onLoginClick = {
+                if (viewModel.onLoginClicked()) {
+                    onLoginClick()
+                    viewModel.onLoginNavigationHandled()
+                }
+            },
+            onPasswordRulesExpand = { viewModel.onPasswordRulesExpandedChange(true) },
+            onPasswordRulesDismiss = { viewModel.onPasswordRulesExpandedChange(false) },
+            onForgotPasswordClick = onForgotPasswordClick,
+            onGoogleClick = onGoogleClick,
+            onFacebookClick = onFacebookClick,
+            onRegisterClick = onRegisterClick,
+            modifier = Modifier.padding(innerPadding)
+        )
+    }
 }
 
 @Composable
 private fun LoginScreenContent(
     form: LoginFormState,
+    isLoading: Boolean,
     isPasswordRulesExpanded: Boolean,
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
@@ -78,11 +101,12 @@ private fun LoginScreenContent(
     onForgotPasswordClick: () -> Unit,
     onGoogleClick: () -> Unit,
     onFacebookClick: () -> Unit,
-    onRegisterClick: () -> Unit
+    onRegisterClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -159,10 +183,10 @@ private fun LoginScreenContent(
         }
 
         MentorMindButton(
-            text = "Ingresar",
+            text = if (isLoading) "Ingresando..." else "Ingresar",
             type = MMButtonType.Primary,
             modifier = Modifier.fillMaxWidth(),
-            enabled = form.isFormValid,
+            enabled = form.isFormValid && !isLoading,
             onClick = onLoginClick
         )
 
@@ -219,6 +243,7 @@ fun LoginScreenPreview() {
                 email = "usuario@correo.com",
                 password = "Pass@1234"
             ),
+            isLoading = false,
             isPasswordRulesExpanded = false,
             onEmailChange = {},
             onPasswordChange = {},
@@ -228,7 +253,8 @@ fun LoginScreenPreview() {
             onForgotPasswordClick = {},
             onGoogleClick = {},
             onFacebookClick = {},
-            onRegisterClick = {}
+            onRegisterClick = {},
+            modifier = Modifier
         )
     }
 }
