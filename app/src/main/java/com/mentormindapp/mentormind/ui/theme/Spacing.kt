@@ -14,7 +14,7 @@ object Spacing {
     val S = 12.dp       // Separación estándar corta
     val M = 16.dp       // Separación estándar general
     val L = 20.dp       // Separación amplia
-    val XL = 24.dp      // Bloques grandes
+    val XL = 28.dp      // Bloques grandes
     val XXL = 32.dp     // Espacios muy grandes, secciones completas
 }
 

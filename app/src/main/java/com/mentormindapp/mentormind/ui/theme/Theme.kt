@@ -26,6 +26,7 @@ private val LightColors = lightColorScheme(
     surface = md_theme_light_surface,                           // Superficies como Cards, diálogos
     onSurface = md_theme_light_onSurface,                       // Texto sobre las superficies
 
+    surfaceVariant = md_theme_light_surfaceVariant,
     error = md_theme_light_error,                               // Elementos que indican error
     onError = md_theme_light_onError,                            // Texto dentro de error
 

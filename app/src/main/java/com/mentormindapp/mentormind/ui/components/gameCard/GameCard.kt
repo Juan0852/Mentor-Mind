@@ -96,7 +96,7 @@ fun GameCard(
 
                 Text(
                     text = "Por ${model.authorName}",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
@@ -113,7 +113,7 @@ fun GameCard(
 
                     Text(
                         text = model.formattedPrice,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.secondary
                     )
                 }
