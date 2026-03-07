@@ -16,6 +16,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.mentormindapp.mentormind.ui.theme.InactiveTabTextGray
+import com.mentormindapp.mentormind.ui.theme.NeutralWhite
 
 @Composable
 fun FeedFilterTabItem(
@@ -39,9 +41,9 @@ fun FeedFilterTabItem(
     // Color del texto animado según selección
     val textColor by animateColorAsState(
         targetValue = if (isSelected) {
-            Color.White
+            NeutralWhite
         } else {
-            Color(0xFFBDBDBD)
+            InactiveTabTextGray
         },
         animationSpec = tween(durationMillis = 200),
         label = "feed_filter_tab_text_color"

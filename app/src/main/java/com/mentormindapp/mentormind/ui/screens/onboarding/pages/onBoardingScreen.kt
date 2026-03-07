@@ -1,10 +1,11 @@
-package com.mentormindapp.mentormind.ui.screens.onboarding
+package com.mentormindapp.mentormind.ui.screens.onboarding.pages
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -17,9 +18,6 @@ import androidx.compose.ui.unit.dp
 import com.mentormindapp.mentormind.ui.components.buttons.MMButtonType
 import com.mentormindapp.mentormind.ui.components.buttons.MentorMindButton
 import com.mentormindapp.mentormind.ui.components.indicators.DotsIndicator
-import com.mentormindapp.mentormind.ui.screens.onboarding.pages.OnboardingGetStartedPage
-import com.mentormindapp.mentormind.ui.screens.onboarding.pages.OnboardingRolePreparationPage
-import com.mentormindapp.mentormind.ui.screens.onboarding.pages.OnboardingWelcomePage
 import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
 import com.mentormindapp.mentormind.ui.theme.VerticalSpacerM
 
@@ -77,7 +75,7 @@ fun OnboardingScreen(
                 type = MMButtonType.Primary,
                 enabled = true,
                 modifier = Modifier
-                    .fillMaxSize() // o fillMaxWidth() si tu botón lo soporta
+                    .fillMaxWidth()
             )
 
             VerticalSpacerM()

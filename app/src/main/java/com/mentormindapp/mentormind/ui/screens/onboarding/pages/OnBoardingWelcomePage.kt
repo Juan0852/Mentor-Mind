@@ -13,7 +13,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mentormindapp.mentormind.R
-import com.mentormindapp.mentormind.ui.components.indicators.DotsIndicator
 import com.mentormindapp.mentormind.ui.components.infoSelection.InfoSection
 import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
 import com.mentormindapp.mentormind.ui.theme.VerticalSpacerXL

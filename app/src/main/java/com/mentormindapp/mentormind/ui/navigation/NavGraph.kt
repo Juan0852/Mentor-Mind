@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.mentormindapp.mentormind.ui.screens.onboarding.OnboardingScreen
+import com.mentormindapp.mentormind.ui.screens.onboarding.pages.OnboardingScreen
 import com.mentormindapp.mentormind.ui.screens.splash.SplashScreen
 
 @Composable

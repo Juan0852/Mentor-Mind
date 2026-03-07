@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -27,15 +28,21 @@ fun OnboardingGetStartedPage() {
             .background(MaterialTheme.colorScheme.background)
             .fillMaxSize()
             .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.Start
     ) {
+
+        Spacer(modifier = Modifier.weight(1f))
+
         Image(
-            painter = painterResource(R.drawable.mentor_mind_logo),
+            painter = painterResource(R.drawable.mentor_mind_logo_recortado),
             contentDescription = "logo Mentor Mind",
-            modifier = Modifier.padding(bottom = 24.dp)
+            modifier = Modifier
                 .align(Alignment.CenterHorizontally)
+                .padding(24.dp)
         )
+
+        VerticalSpacerXL()
 
         InfoSection(
             title = "Elige tu camino en MentorMind",
@@ -59,6 +66,8 @@ fun OnboardingGetStartedPage() {
             accentColor = MaterialTheme.colorScheme.tertiary,
             iconRole = painterResource(R.drawable.ic_student)
         )
+
+        Spacer(modifier = Modifier.weight(1f))
     }
 }
 

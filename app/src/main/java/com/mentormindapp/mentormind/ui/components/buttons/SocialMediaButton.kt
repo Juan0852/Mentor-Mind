@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.painterResource
 import com.mentormindapp.mentormind.R
@@ -19,13 +20,16 @@ fun SocialMediaButton(
     icon: Painter,
     contentDescription: String,
     modifier: Modifier = Modifier,
+    size: Dp = 48.dp,
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
+    val iconSize = size * 0.58f
+
     FilledTonalIconButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier,
+        modifier = modifier.size(size),
         colors = IconButtonDefaults.filledTonalIconButtonColors(
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.primary,
@@ -36,7 +40,7 @@ fun SocialMediaButton(
         Icon(
             painter = icon,
             contentDescription = contentDescription,
-            modifier = Modifier.size(28.dp)
+            modifier = Modifier.size(iconSize)
         )
     }
 }

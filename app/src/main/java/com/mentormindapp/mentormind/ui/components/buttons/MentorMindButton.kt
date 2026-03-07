@@ -35,8 +35,8 @@ fun MentorMindButton(
     }
 
     // -- Colores cuando está OFF (todos iguales) --
-    val disabledContainer = MaterialTheme.colorScheme.surfaceVariant // gris suave
-    val disabledContent = MaterialTheme.colorScheme.onSurfaceVariant // gris oscuro
+    val disabledContainer = MaterialTheme.colorScheme.surfaceVariant
+    val disabledContent = MaterialTheme.colorScheme.onPrimary
 
     val colors = ButtonDefaults.buttonColors(
         containerColor = enabledContainer,
