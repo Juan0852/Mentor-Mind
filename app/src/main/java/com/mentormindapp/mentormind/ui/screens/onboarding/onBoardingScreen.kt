@@ -1,4 +1,4 @@
-package com.mentormindapp.mentormind.ui.screens.onboarding.pages
+package com.mentormindapp.mentormind.ui.screens.onboarding
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -18,6 +18,9 @@ import androidx.compose.ui.unit.dp
 import com.mentormindapp.mentormind.ui.components.buttons.MMButtonType
 import com.mentormindapp.mentormind.ui.components.buttons.MentorMindButton
 import com.mentormindapp.mentormind.ui.components.indicators.DotsIndicator
+import com.mentormindapp.mentormind.ui.screens.onboarding.pages.OnboardingGetStartedPage
+import com.mentormindapp.mentormind.ui.screens.onboarding.pages.OnboardingRolePreparationPage
+import com.mentormindapp.mentormind.ui.screens.onboarding.pages.OnboardingWelcomePage
 import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
 import com.mentormindapp.mentormind.ui.theme.VerticalSpacerM
 

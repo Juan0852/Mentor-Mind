@@ -1,4 +1,4 @@
-package com.mentormindapp.mentormind.ui.screens.auth.login
+package com.mentormindapp.mentormind.ui.components.passwordRulesInfoMenu
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
