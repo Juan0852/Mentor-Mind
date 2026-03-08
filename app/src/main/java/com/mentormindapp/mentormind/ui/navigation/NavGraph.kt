@@ -11,7 +11,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.mentormindapp.mentormind.ui.screens.auth.login.LoginScreen
-import com.mentormindapp.mentormind.ui.screens.onboarding.pages.OnboardingScreen
+import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.register.RegisterScreen
+import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.registerRole.RegisterRoleScreen
+import com.mentormindapp.mentormind.ui.screens.onboarding.OnboardingScreen
 import com.mentormindapp.mentormind.ui.screens.splash.SplashScreen
 
 @Composable
@@ -60,8 +62,32 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.REGISTER) {
-            // TODO(unfinished): Reemplazar placeholder por RegisterScreen real.
-            PlaceholderScreen(text = "Register Screen (unfinished)")
+            // TODO(unfinished): Conectar registro real contra backend.
+            RegisterScreen(
+                onNextStepClick = {
+                    navController.navigate(NavRoutes.REGISTER_ROLE)
+                },
+                onBackToLoginClick = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(NavRoutes.REGISTER_ROLE) {
+            // TODO(unfinished): Persistir selección de rol y adjuntos en backend.
+            RegisterRoleScreen(
+                onStudentClick = {
+                    // La navegación final se hace con el botón "Continuar".
+                },
+                onTeacherClick = {
+                    // El flujo de adjuntos de profesor se muestra dentro de RegisterRoleScreen.
+                },
+                onContinueClick = {
+                    navController.navigate(NavRoutes.FEED) {
+                        popUpTo(NavRoutes.LOGIN) { inclusive = true }
+                    }
+                }
+            )
         }
 
         composable(NavRoutes.FEED) {
