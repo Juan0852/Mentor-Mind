@@ -240,8 +240,8 @@ fun LoginScreenPreview() {
     MentorMindTheme {
         LoginScreenContent(
             form = LoginFormState(
-                email = "usuario@correo.com",
-                password = "Pass@1234"
+                email = "",
+                password = ""
             ),
             isLoading = false,
             isPasswordRulesExpanded = false,

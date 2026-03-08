@@ -6,8 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -25,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mentormindapp.mentormind.R
 import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
+import com.mentormindapp.mentormind.ui.theme.VerticalSpacerXS
 
 @Composable
 fun UploadAttachmentBox(
@@ -76,7 +75,7 @@ fun UploadAttachmentBox(
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        VerticalSpacerXS()
 
         Text(
             text = if (hasFile)
