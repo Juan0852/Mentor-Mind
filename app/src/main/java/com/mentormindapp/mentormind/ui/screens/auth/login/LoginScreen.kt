@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,10 +48,10 @@ fun LoginScreen(
     onForgotPasswordClick: () -> Unit = {},
     onGoogleClick: () -> Unit = {},
     onFacebookClick: () -> Unit = {},
-    onRegisterClick: () -> Unit = {},
-    viewModel: LoginViewModel = viewModel()
+    onRegisterClick: () -> Unit = {}
 ) {
-    val uiState = viewModel.uiState.collectAsState().value
+    val viewModel: LoginViewModel = viewModel()
+    val uiState by viewModel.uiState.collectAsState()
     val form = uiState.form
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -65,171 +66,139 @@ fun LoginScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { innerPadding ->
-        LoginScreenContent(
-            form = form,
-            isLoading = uiState.isLoading,
-            isPasswordRulesExpanded = uiState.isPasswordRulesExpanded,
-            onEmailChange = viewModel::onEmailChanged,
-            onPasswordChange = viewModel::onPasswordChanged,
-            onLoginClick = {
-                if (viewModel.onLoginClicked()) {
-                    onLoginClick()
-                    viewModel.onLoginNavigationHandled()
-                }
-            },
-            onPasswordRulesExpand = { viewModel.onPasswordRulesExpandedChange(true) },
-            onPasswordRulesDismiss = { viewModel.onPasswordRulesExpandedChange(false) },
-            onForgotPasswordClick = onForgotPasswordClick,
-            onGoogleClick = onGoogleClick,
-            onFacebookClick = onFacebookClick,
-            onRegisterClick = onRegisterClick,
-            modifier = Modifier.padding(innerPadding)
-        )
-    }
-}
-
-@Composable
-private fun LoginScreenContent(
-    form: LoginFormState,
-    isLoading: Boolean,
-    isPasswordRulesExpanded: Boolean,
-    onEmailChange: (String) -> Unit,
-    onPasswordChange: (String) -> Unit,
-    onLoginClick: () -> Unit,
-    onPasswordRulesExpand: () -> Unit,
-    onPasswordRulesDismiss: () -> Unit,
-    onForgotPasswordClick: () -> Unit,
-    onGoogleClick: () -> Unit,
-    onFacebookClick: () -> Unit,
-    onRegisterClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Image(
-            painter = painterResource(R.drawable.mentor_mind_logo_recortado),
-            contentDescription = "logo Mentor Mind",
+        Column(
             modifier = Modifier
-                .padding(top = 48.dp, bottom = 24.dp)
-                .size(200.dp)
-        )
-
-        Text(
-            text = "INICIA SESIÓN",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.secondary,
-            modifier = Modifier.padding(bottom = 24.dp)
-        )
-
-        MentorMindTextField(
-            value = form.email,
-            onValueChange = onEmailChange,
-            placeholder = "Correo electrónico",
-            error = form.emailError,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_email),
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp)
-                )
-            },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        MentorMindPasswordTextField(
-            value = form.password,
-            onValueChange = onPasswordChange,
-            placeholder = "Contraseña",
-            error = form.passwordError,
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_password),
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp)
-                )
-            },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 1.dp, bottom = 25.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        )
-        {
-            PasswordRulesInfoMenu(
-                expanded = isPasswordRulesExpanded,
-                onExpandRequest = onPasswordRulesExpand,
-                onDismissRequest = onPasswordRulesDismiss
-            )
-
-            Text(
-                text = "¿Olvidaste tu contraseña?",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clickable(onClick = onForgotPasswordClick)
-            )
-        }
-
-        MentorMindButton(
-            text = if (isLoading) "Ingresando..." else "Ingresar",
-            type = MMButtonType.Primary,
-            modifier = Modifier.fillMaxWidth(),
-            enabled = form.isFormValid && !isLoading,
-            onClick = onLoginClick
-        )
-
-        TextDivider(
-            text = "O inicia sesión con",
-            modifier = Modifier.padding(vertical = 24.dp)
-        )
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center
+                .padding(innerPadding)
+                .fillMaxSize()
+                .padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            SocialMediaButton(
-                icon = painterResource(id = R.drawable.ic_google),
-                contentDescription = "Google",
-                size = 56.dp
-            ) { onGoogleClick() }
-            Spacer(modifier = Modifier.width(16.dp))
-            SocialMediaButton(
-                icon = painterResource(id = R.drawable.ic_facebook),
-                contentDescription = "Facebook",
-                size = 56.dp
-            ) { onFacebookClick() }
-        }
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        Row(
-            modifier = Modifier.padding(bottom = 32.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "¿No tienes una cuenta?",
-                style = MaterialTheme.typography.bodyMedium
+            Image(
+                painter = painterResource(R.drawable.mentor_mind_logo_recortado),
+                contentDescription = "logo Mentor Mind",
+                modifier = Modifier
+                    .padding(top = 48.dp, bottom = 24.dp)
+                    .size(200.dp)
             )
-            Spacer(modifier = Modifier.width(4.dp))
+
             Text(
-                text = "CREA UNA!",
-                style = MaterialTheme.typography.bodyMedium,
+                text = "INICIA SESIÓN",
+                style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clickable(onClick = onRegisterClick)
+                color = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.padding(bottom = 24.dp)
             )
+
+            MentorMindTextField(
+                value = form.email,
+                onValueChange = viewModel::onEmailChanged,
+                placeholder = "Correo electrónico",
+                error = form.emailError,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_email),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            MentorMindPasswordTextField(
+                value = form.password,
+                onValueChange = viewModel::onPasswordChanged,
+                placeholder = "Contraseña",
+                error = form.passwordError,
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_password),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 1.dp, bottom = 25.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                PasswordRulesInfoMenu(
+                    expanded = uiState.isPasswordRulesExpanded,
+                    onExpandRequest = { viewModel.onPasswordRulesExpandedChange(true) },
+                    onDismissRequest = { viewModel.onPasswordRulesExpandedChange(false) }
+                )
+
+                Text(
+                    text = "¿Olvidaste tu contraseña?",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.clickable(onClick = onForgotPasswordClick)
+                )
+            }
+
+            MentorMindButton(
+                text = if (uiState.isLoading) "Ingresando..." else "Ingresar",
+                type = MMButtonType.Primary,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = form.isFormValid && !uiState.isLoading,
+                onClick = {
+                    if (viewModel.onLoginClicked()) {
+                        onLoginClick()
+                        viewModel.onLoginNavigationHandled()
+                    }
+                }
+            )
+
+            TextDivider(
+                text = "O inicia sesión con",
+                modifier = Modifier.padding(vertical = 24.dp)
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                SocialMediaButton(
+                    icon = painterResource(id = R.drawable.ic_google),
+                    contentDescription = "Google",
+                    size = 56.dp
+                ) { onGoogleClick() }
+
+                Spacer(modifier = Modifier.width(16.dp))
+
+                SocialMediaButton(
+                    icon = painterResource(id = R.drawable.ic_facebook),
+                    contentDescription = "Facebook",
+                    size = 56.dp
+                ) { onFacebookClick() }
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            Row(
+                modifier = Modifier.padding(bottom = 32.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "¿No tienes una cuenta?",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = "CREA UNA!",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.clickable(onClick = onRegisterClick)
+                )
+            }
         }
     }
 }
@@ -238,23 +207,6 @@ private fun LoginScreenContent(
 @Composable
 fun LoginScreenPreview() {
     MentorMindTheme {
-        LoginScreenContent(
-            form = LoginFormState(
-                email = "",
-                password = ""
-            ),
-            isLoading = false,
-            isPasswordRulesExpanded = false,
-            onEmailChange = {},
-            onPasswordChange = {},
-            onLoginClick = {},
-            onPasswordRulesExpand = {},
-            onPasswordRulesDismiss = {},
-            onForgotPasswordClick = {},
-            onGoogleClick = {},
-            onFacebookClick = {},
-            onRegisterClick = {},
-            modifier = Modifier
-        )
+        LoginScreen()
     }
 }

@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,7 +45,7 @@ fun AppTopBar(
 @Preview(showBackground = true)
 @Composable
 private fun AppTopBarPreview_NoBack() {
-    MaterialTheme {
+    MentorMindTheme {
         AppTopBar(
             title = "Home"
         )
@@ -54,7 +55,7 @@ private fun AppTopBarPreview_NoBack() {
 @Preview(showBackground = true)
 @Composable
 private fun AppTopBarPreview_WithBack() {
-    MaterialTheme {
+    MentorMindTheme {
         AppTopBar(
             title = "Detalle",
             showBackButton = true,
@@ -62,4 +63,3 @@ private fun AppTopBarPreview_WithBack() {
         )
     }
 }
-

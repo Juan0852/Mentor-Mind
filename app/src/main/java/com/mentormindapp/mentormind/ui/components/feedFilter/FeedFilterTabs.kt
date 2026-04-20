@@ -1,9 +1,9 @@
 package com.mentormindapp.mentormind.ui.components.feedFilter
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TabRow
+import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.TabRowDefaults
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -20,17 +20,16 @@ fun FeedFilterTabs(
     // Índice del tab actualmente seleccionado
     val selectedTabIndex = filters.indexOf(selectedFilter).coerceAtLeast(0)
 
-    TabRow(
+    SecondaryTabRow(
         selectedTabIndex = selectedTabIndex,
-        modifier = modifier,
-        indicator = { tabPositions ->
-            if (selectedTabIndex < tabPositions.size) {
-                TabRowDefaults.SecondaryIndicator(
-                    modifier = Modifier.tabIndicatorOffset(tabPositions[selectedTabIndex]),
-                    color = MaterialTheme.colorScheme.tertiary,
-                    height = 3.dp
-                )
-            }
+        modifier = modifier.fillMaxWidth(),
+        indicator = {
+            TabRowDefaults.PrimaryIndicator(
+                modifier = Modifier.tabIndicatorOffset(selectedTabIndex = selectedTabIndex),
+                color = MaterialTheme.colorScheme.tertiary,
+                height = 3.dp,
+                width = 100.dp
+            )
         }
     ) {
         filters.forEach { filter ->

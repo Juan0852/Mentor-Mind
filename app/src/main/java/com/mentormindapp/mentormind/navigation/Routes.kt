@@ -1,4 +1,4 @@
-package com.mentormindapp.mentormind.ui.navigation
+package com.mentormindapp.mentormind.navigation
 
 object NavRoutes {
     const val SPLASH = "splash"
@@ -7,9 +7,7 @@ object NavRoutes {
     const val REGISTER = "register"
     const val REGISTER_ROLE = "register_role"
     const val FEED = "feed"
-    /*
     const val PUBLISH = "publish"
     const val CART = "cart"
     const val PROFILE = "profile"
-     */
 }
