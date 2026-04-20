@@ -1,18 +1,13 @@
-package com.mentormindapp.mentormind.ui.navigation
+package com.mentormindapp.mentormind.navigation
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.mentormindapp.mentormind.ui.screens.auth.login.LoginScreen
 import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.register.RegisterScreen
 import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.registerRole.RegisterRoleScreen
+import com.mentormindapp.mentormind.ui.screens.feed.FeedScreen
 import com.mentormindapp.mentormind.ui.screens.onboarding.OnboardingScreen
 import com.mentormindapp.mentormind.ui.screens.splash.SplashScreen
 
@@ -91,21 +86,8 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.FEED) {
-            // TODO(unfinished): Reemplazar placeholder por FeedScreen real.
-            PlaceholderScreen(text = "Feed Screen (unfinished)")
+            // TODO(unfinished): Conectar feed con datos reales paginados desde backend.
+            FeedScreen()
         }
-    }
-}
-
-@Composable
-private fun PlaceholderScreen(text: String) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.titleMedium
-        )
     }
 }

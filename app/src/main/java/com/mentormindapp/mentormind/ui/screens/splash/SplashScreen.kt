@@ -17,9 +17,9 @@ import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
 
 @Composable
 fun SplashScreen(
-    onNavigate: (SplashDestination) -> Unit,
-    viewModel: SplashViewModel = viewModel()
+    onNavigate: (SplashDestination) -> Unit
 ) {
+    val viewModel: SplashViewModel = viewModel()
     val state = viewModel.uiState.collectAsState().value
 
     // Navega UNA SOLA VEZ cuando el destino aparece

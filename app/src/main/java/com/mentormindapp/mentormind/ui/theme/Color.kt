@@ -41,7 +41,7 @@ val md_theme_light_background = LightGray // Fondo general de la app
 val md_theme_light_onBackground = DeepGray // Texto principal sobre el fondo
 
 val md_theme_light_surface = NeutralWhite // Superficies como cards y diálogos
-val md_theme_light_onSurface = NeutralWhite // Texto encima de surface
+val md_theme_light_onSurface = DeepGray // Texto encima de surface
 
 val md_theme_light_error = ErrorRed // Elementos/contendores de error
 val md_theme_light_onError = OnError // Texto dentro de error

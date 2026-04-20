@@ -1,0 +1,20 @@
+package com.mentormindapp.mentormind.ui.screens.feed
+
+import com.mentormindapp.mentormind.ui.components.feedFilter.FeedFilter
+
+data class FeedUiState(
+    val selectedFilter: FeedFilter = FeedFilter.DESTACADOS,
+    val cartItemsCount: Int = 0,
+    val starredPostIndexes: Set<Int> = emptySet(),
+    val starCountByPostIndex: Map<Int, Int> = emptyMap(),
+    val isContractClicked: Boolean = false,
+    val isMessageClicked: Boolean = false,
+    val isStarClicked: Boolean = false,
+    val isHomeClicked: Boolean = true,
+    val isCreateNewPostClicked: Boolean = false,
+    val isProfileClicked: Boolean = false,
+    val isCardButtonClicked: Boolean = false,
+    val isDestacadosClicked: Boolean = true,
+    val isNuevosClicked: Boolean = false,
+    val isAmigosClicked: Boolean = false
+)
