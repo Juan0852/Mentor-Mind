@@ -9,6 +9,7 @@ import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.register.Regi
 import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.registerRole.RegisterRoleScreen
 import com.mentormindapp.mentormind.ui.screens.feed.FeedScreen
 import com.mentormindapp.mentormind.ui.screens.onboarding.OnboardingScreen
+import com.mentormindapp.mentormind.ui.screens.publish.PublishScreen
 import com.mentormindapp.mentormind.ui.screens.splash.SplashScreen
 
 @Composable
@@ -87,7 +88,28 @@ fun AppNavGraph(
 
         composable(NavRoutes.FEED) {
             // TODO(unfinished): Conectar feed con datos reales paginados desde backend.
-            FeedScreen()
+            FeedScreen(
+                onCreatePostClick = {
+                    navController.navigate(NavRoutes.PUBLISH)
+                }
+            )
+        }
+
+        composable(NavRoutes.PUBLISH) {
+            // TODO(unfinished): Conectar creación de publicaciones con POST /posts.
+            PublishScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onPublishClick = {
+                    navController.popBackStack()
+                },
+                onHomeClick = {
+                    navController.navigate(NavRoutes.FEED) {
+                        popUpTo(NavRoutes.FEED) { inclusive = false }
+                    }
+                }
+            )
         }
     }
 }
