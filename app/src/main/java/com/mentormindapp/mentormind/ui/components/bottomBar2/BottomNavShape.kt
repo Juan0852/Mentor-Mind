@@ -1,4 +1,4 @@
-package com.mentormindapp.mentormind.ui.components.bottomBar
+package com.mentormindapp.mentormind.ui.components.bottomBar2
 
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset

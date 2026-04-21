@@ -18,8 +18,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Scaffold
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mentormindapp.mentormind.R
-import com.mentormindapp.mentormind.ui.components.bottomBar.BottomNavPanel
-import com.mentormindapp.mentormind.ui.components.bottomBar.CutoutButton
+import com.mentormindapp.mentormind.ui.components.bottomBar2.BottomNavFourActionsPanel
+import com.mentormindapp.mentormind.ui.components.bottomBar2.CutoutButton
 import com.mentormindapp.mentormind.ui.components.buttons.ShoppingCartButton
 import com.mentormindapp.mentormind.ui.components.feedFilter.FeedFilter
 import com.mentormindapp.mentormind.ui.components.feedFilter.FeedFilterTabs
@@ -32,8 +32,10 @@ import com.mentormindapp.mentormind.ui.theme.Spacing
 @Composable
 fun FeedScreen(
     onCartClick: () -> Unit = {},
+    onCoursesClick: () -> Unit = {},
     onHomeClick: () -> Unit = {},
     onCreatePostClick: () -> Unit = {},
+    onNotificationsClick: () -> Unit = {},
     onProfileClick: () -> Unit = {},
     onHireClick: (Int) -> Unit = {},
     onCommentClick: (Int) -> Unit = {},
@@ -118,19 +120,37 @@ fun FeedScreen(
                 }
             }
 
-            BottomNavPanel(
+            BottomNavFourActionsPanel(
                 isFabSelected = uiState.isCreateNewPostClicked,
                 onFabClick = {
                     viewModel.onCreateNewPostClicked()
                     onCreatePostClick()
                 },
-                navContent = {
+                leftContent = {
                     CutoutButton(
                         iconRes = R.drawable.ic_home,
                         isSelected = uiState.isHomeClicked,
                         onClick = {
                             viewModel.onHomeClicked()
                             onHomeClick()
+                        }
+                    )
+                    CutoutButton(
+                        iconRes = R.drawable.ic_book,
+                        isSelected = uiState.isCoursesClicked,
+                        onClick = {
+                            viewModel.onCoursesClicked()
+                            onCoursesClick()
+                        }
+                    )
+                },
+                rightContent = {
+                    CutoutButton(
+                        iconRes = R.drawable.ic_notification,
+                        isSelected = uiState.isNotificationsClicked,
+                        onClick = {
+                            viewModel.onNotificationsClicked()
+                            onNotificationsClick()
                         }
                     )
                     CutoutButton(

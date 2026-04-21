@@ -80,8 +80,10 @@ class FeedViewModel : ViewModel() {
     fun onHomeClicked() {
         _uiState.update { state ->
             state.copy(
+                isCoursesClicked = false,
                 isHomeClicked = true,
                 isCreateNewPostClicked = false,
+                isNotificationsClicked = false,
                 isProfileClicked = false
             )
         }
@@ -90,8 +92,10 @@ class FeedViewModel : ViewModel() {
     fun onCreateNewPostClicked() {
         _uiState.update { state ->
             state.copy(
+                isCoursesClicked = false,
                 isHomeClicked = false,
                 isCreateNewPostClicked = true,
+                isNotificationsClicked = false,
                 isProfileClicked = false
             )
         }
@@ -100,9 +104,35 @@ class FeedViewModel : ViewModel() {
     fun onProfileClicked() {
         _uiState.update { state ->
             state.copy(
+                isCoursesClicked = false,
                 isHomeClicked = false,
                 isCreateNewPostClicked = false,
+                isNotificationsClicked = false,
                 isProfileClicked = true
+            )
+        }
+    }
+
+    fun onCoursesClicked() {
+        _uiState.update { state ->
+            state.copy(
+                isCoursesClicked = true,
+                isHomeClicked = false,
+                isCreateNewPostClicked = false,
+                isNotificationsClicked = false,
+                isProfileClicked = false
+            )
+        }
+    }
+
+    fun onNotificationsClicked() {
+        _uiState.update { state ->
+            state.copy(
+                isCoursesClicked = false,
+                isHomeClicked = false,
+                isCreateNewPostClicked = false,
+                isNotificationsClicked = true,
+                isProfileClicked = false
             )
         }
     }
