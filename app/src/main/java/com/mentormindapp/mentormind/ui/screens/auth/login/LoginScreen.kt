@@ -20,10 +20,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -31,7 +27,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mentormindapp.mentormind.R
 import com.mentormindapp.mentormind.ui.components.buttons.MMButtonType
 import com.mentormindapp.mentormind.ui.components.buttons.MentorMindButton
@@ -41,27 +36,22 @@ import com.mentormindapp.mentormind.ui.components.textDivider.TextDivider
 import com.mentormindapp.mentormind.ui.components.textFields.MentorMindPasswordTextField
 import com.mentormindapp.mentormind.ui.components.textFields.MentorMindTextField
 import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
+import com.mentormindapp.mentormind.ui.screens.auth.login.seeders.LoginSeeders
 
 @Composable
 fun LoginScreen(
-    onLoginClick: () -> Unit = {},
+    uiState: LoginUiState,
+    snackbarHostState: SnackbarHostState,
+    onEmailChanged: (String) -> Unit,
+    onPasswordChanged: (String) -> Unit,
+    onPasswordRulesExpandedChange: (Boolean) -> Unit,
+    onLoginAction: () -> Unit,
     onForgotPasswordClick: () -> Unit = {},
     onGoogleClick: () -> Unit = {},
     onFacebookClick: () -> Unit = {},
     onRegisterClick: () -> Unit = {}
 ) {
-    val viewModel: LoginViewModel = viewModel()
-    val uiState by viewModel.uiState.collectAsState()
     val form = uiState.form
-    val snackbarHostState = remember { SnackbarHostState() }
-
-    LaunchedEffect(viewModel) {
-        viewModel.events.collect { event ->
-            when (event) {
-                is LoginUiEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.message)
-            }
-        }
-    }
 
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
@@ -91,7 +81,7 @@ fun LoginScreen(
 
             MentorMindTextField(
                 value = form.email,
-                onValueChange = viewModel::onEmailChanged,
+                onValueChange = onEmailChanged,
                 placeholder = "Correo electrónico",
                 error = form.emailError,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -109,7 +99,7 @@ fun LoginScreen(
 
             MentorMindPasswordTextField(
                 value = form.password,
-                onValueChange = viewModel::onPasswordChanged,
+                onValueChange = onPasswordChanged,
                 placeholder = "Contraseña",
                 error = form.passwordError,
                 leadingIcon = {
@@ -131,8 +121,8 @@ fun LoginScreen(
             ) {
                 PasswordRulesInfoMenu(
                     expanded = uiState.isPasswordRulesExpanded,
-                    onExpandRequest = { viewModel.onPasswordRulesExpandedChange(true) },
-                    onDismissRequest = { viewModel.onPasswordRulesExpandedChange(false) }
+                    onExpandRequest = { onPasswordRulesExpandedChange(true) },
+                    onDismissRequest = { onPasswordRulesExpandedChange(false) }
                 )
 
                 Text(
@@ -149,10 +139,7 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth(),
                 enabled = form.isFormValid && !uiState.isLoading,
                 onClick = {
-                    if (viewModel.onLoginClicked()) {
-                        onLoginClick()
-                        viewModel.onLoginNavigationHandled()
-                    }
+                    onLoginAction()
                 }
             )
 
@@ -207,6 +194,13 @@ fun LoginScreen(
 @Composable
 fun LoginScreenPreview() {
     MentorMindTheme {
-        LoginScreen()
+        LoginScreen(
+            uiState = LoginSeeders.idle,
+            snackbarHostState = SnackbarHostState(),
+            onEmailChanged = {},
+            onPasswordChanged = {},
+            onPasswordRulesExpandedChange = {},
+            onLoginAction = {}
+        )
     }
 }

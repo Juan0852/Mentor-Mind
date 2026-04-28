@@ -1,0 +1,219 @@
+package com.mentormindapp.mentormind.ui.screens.profile
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.mentormindapp.mentormind.R
+import com.mentormindapp.mentormind.ui.components.bottomBar2.BottomNavFourActionsPanel
+import com.mentormindapp.mentormind.ui.components.bottomBar2.CutoutButton
+import com.mentormindapp.mentormind.ui.components.buttons.ShoppingCartButton
+import com.mentormindapp.mentormind.ui.components.profile.ProfileEmptyStateCard
+import com.mentormindapp.mentormind.ui.components.profile.ProfileEditDialog
+import com.mentormindapp.mentormind.ui.components.profile.ProfileErrorStateCard
+import com.mentormindapp.mentormind.ui.components.profile.ProfileFriendsDialog
+import com.mentormindapp.mentormind.ui.components.profile.ProfileFriendsSection
+import com.mentormindapp.mentormind.ui.components.profile.ProfileHeaderCard
+import com.mentormindapp.mentormind.ui.components.profile.ProfileLanguagesCard
+import com.mentormindapp.mentormind.ui.components.profile.ProfileLoadingSkeleton
+import com.mentormindapp.mentormind.ui.components.profile.ProfileMedalProgressCard
+import com.mentormindapp.mentormind.ui.components.profile.ProfilePostSummaryCard
+import com.mentormindapp.mentormind.ui.components.profile.ProfileRoleHighlightsCard
+import com.mentormindapp.mentormind.ui.components.profile.ProfileStatsCard
+import com.mentormindapp.mentormind.ui.components.topBar.AppTopBar
+import com.mentormindapp.mentormind.ui.screens.profile.enums.ProfileErrorType
+import com.mentormindapp.mentormind.ui.screens.profile.seeders.ProfileSeeders
+import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
+import com.mentormindapp.mentormind.ui.theme.Spacing
+
+@Composable
+fun ProfileScreen(
+    uiState: ProfileUiState,
+    onCartClick: () -> Unit = {},
+    onCoursesClick: () -> Unit = {},
+    onHomeClick: () -> Unit = {},
+    onCreatePostClick: () -> Unit = {},
+    onNotificationsClick: () -> Unit = {},
+    onProfileClick: () -> Unit = {},
+    onEditProfileClick: () -> Unit = {},
+    onViewAllFriendsClick: () -> Unit = {},
+    onDismissFriendsDialog: () -> Unit = {},
+    onDismissEditProfileDialog: () -> Unit = {},
+    onEditUsernameChanged: (String) -> Unit = {},
+    onEditProfileImageClick: () -> Unit = {},
+    onSaveProfileChanges: () -> Unit = {}
+) {
+    val profile = uiState.profile
+    val errorType = uiState.errorType
+    val hasEditChanges = uiState.editUsername.trim() != uiState.originalEditUsername.trim() ||
+        uiState.editProfileImageUrl.trim() != uiState.originalEditProfileImageUrl.trim()
+
+    Scaffold(
+        topBar = {
+            AppTopBar(
+                title = "Perfil",
+                actions = {
+                    ShoppingCartButton(
+                        size = 36.dp,
+                        enabled = false,
+                        modifier = Modifier.padding(end = Spacing.M),
+                        onClick = onCartClick
+                    )
+                }
+            )
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            when {
+                uiState.isLoading -> ProfileLoadingSkeleton()
+                errorType != null -> ProfileErrorStateCard(errorType = errorType)
+                profile?.isActive == false -> ProfileErrorStateCard(
+                    errorType = ProfileErrorType.Deactivated
+                )
+                profile != null -> ProfileContent(
+                    profile = profile,
+                    onEditProfileClick = onEditProfileClick,
+                    onViewAllFriendsClick = onViewAllFriendsClick
+                )
+                else -> Unit
+            }
+
+            if (uiState.isFriendsDialogVisible && profile != null) {
+                ProfileFriendsDialog(
+                    friends = profile.friends,
+                    onDismissRequest = onDismissFriendsDialog
+                )
+            }
+
+            if (uiState.isEditProfileDialogVisible) {
+                ProfileEditDialog(
+                    username = uiState.editUsername,
+                    profileImageUrl = uiState.editProfileImageUrl,
+                    usernameError = uiState.editUsernameError,
+                    hasChanges = hasEditChanges,
+                    onUsernameChanged = onEditUsernameChanged,
+                    onProfileImageClick = onEditProfileImageClick,
+                    onDismissRequest = onDismissEditProfileDialog,
+                    onSaveClick = onSaveProfileChanges
+                )
+            }
+
+            BottomNavFourActionsPanel(
+                isFabSelected = false,
+                onFabClick = onCreatePostClick,
+                leftContent = {
+                    CutoutButton(
+                        iconRes = R.drawable.ic_home,
+                        isSelected = false,
+                        onClick = onHomeClick
+                    )
+                    CutoutButton(
+                        iconRes = R.drawable.ic_book,
+                        isSelected = false,
+                        onClick = onCoursesClick
+                    )
+                },
+                rightContent = {
+                    CutoutButton(
+                        iconRes = R.drawable.ic_notification,
+                        isSelected = false,
+                        onClick = onNotificationsClick
+                    )
+                    CutoutButton(
+                        iconRes = R.drawable.ic_profile,
+                        isSelected = true,
+                        onClick = onProfileClick
+                    )
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProfileContent(
+    profile: ProfileUi,
+    onEditProfileClick: () -> Unit,
+    onViewAllFriendsClick: () -> Unit
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = Spacing.M,
+            end = Spacing.M,
+            top = Spacing.M,
+            bottom = 116.dp
+        ),
+        verticalArrangement = Arrangement.spacedBy(Spacing.M)
+    ) {
+        item {
+            ProfileHeaderCard(
+                profile = profile,
+                onEditProfileClick = onEditProfileClick
+            )
+        }
+
+        item {
+            ProfileMedalProgressCard(profile = profile)
+        }
+
+        item {
+            ProfileStatsCard(profile = profile)
+        }
+
+        item {
+            ProfileRoleHighlightsCard(profile = profile)
+        }
+
+        item {
+            ProfileLanguagesCard(languages = profile.languages)
+        }
+
+        item {
+            ProfileFriendsSection(
+                friends = profile.friends,
+                onViewAllClick = onViewAllFriendsClick
+            )
+        }
+
+        item {
+            Text(
+                text = "PUBLICACIONES",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+
+        if (profile.posts.isEmpty()) {
+            item {
+                ProfileEmptyStateCard(text = "Aún no ha publicado nada.")
+            }
+        } else {
+            items(profile.posts) { post ->
+                ProfilePostSummaryCard(post = post)
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ProfileTeacherPreview() {
+    MentorMindTheme {
+        ProfileScreen(uiState = ProfileSeeders.teacherLoaded)
+    }
+}

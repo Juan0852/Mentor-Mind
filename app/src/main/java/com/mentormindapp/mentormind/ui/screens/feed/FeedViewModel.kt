@@ -1,14 +1,19 @@
 package com.mentormindapp.mentormind.ui.screens.feed
 
 import androidx.lifecycle.ViewModel
+import com.mentormindapp.mentormind.R
+import com.mentormindapp.mentormind.ui.components.feedFilter.FeedFilter
+import com.mentormindapp.mentormind.ui.components.feedPostCard.FeedAuthorRole
+import com.mentormindapp.mentormind.ui.components.feedPostCard.FeedPostUi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import com.mentormindapp.mentormind.ui.components.feedFilter.FeedFilter
 
 class FeedViewModel : ViewModel() {
 
-    private val _uiState = MutableStateFlow(FeedUiState())
+    private val _uiState = MutableStateFlow(
+        FeedUiState(posts = mockPosts)
+    )
     val uiState = _uiState.asStateFlow()
 
     fun onFilterSelected(filter: FeedFilter) {
@@ -137,3 +142,36 @@ class FeedViewModel : ViewModel() {
         }
     }
 }
+
+private val mockPosts = listOf(
+    FeedPostUi(
+        author = "MentorMind Team",
+        role = FeedAuthorRole.TEACHER,
+        timeAgo = "Hace 5 min",
+        content = "Nuevo reto de Kotlin publicado para esta semana. ¿Te animas?",
+        imageRes = R.drawable.image_product,
+        avatarRes = R.drawable.ic_profile,
+        commentsCount = 18,
+        starsCount = 42
+    ),
+    FeedPostUi(
+        author = "Ana García",
+        role = FeedAuthorRole.STUDENT,
+        timeAgo = "Hace 22 min",
+        content = "Comparto mi avance en arquitectura limpia para Android.",
+        imageRes = R.drawable.image_product,
+        avatarRes = R.drawable.ic_profile,
+        commentsCount = 7,
+        starsCount = 15
+    ),
+    FeedPostUi(
+        author = "Carlos Dev",
+        role = FeedAuthorRole.TEACHER,
+        timeAgo = "Hace 1 h",
+        content = "Hoy hice refactor del módulo de autenticación y quedó más limpio.",
+        imageRes = R.drawable.image_product,
+        avatarRes = R.drawable.ic_profile,
+        commentsCount = 11,
+        starsCount = 29
+    )
+)

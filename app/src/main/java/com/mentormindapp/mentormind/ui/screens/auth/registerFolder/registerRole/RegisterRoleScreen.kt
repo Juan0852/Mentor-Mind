@@ -13,32 +13,30 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mentormindapp.mentormind.R
 import com.mentormindapp.mentormind.ui.components.buttons.MMButtonType
 import com.mentormindapp.mentormind.ui.components.buttons.MentorMindButton
 import com.mentormindapp.mentormind.ui.components.roleSelectionOption.RoleSelectionOption
 import com.mentormindapp.mentormind.ui.components.uploadAttachmentBox.UploadAttachmentBox
+import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.registerRole.seeders.RegisterRoleSeeders
 import com.mentormindapp.mentormind.ui.theme.HorizontalSpacerS
 import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
 import com.mentormindapp.mentormind.ui.theme.VerticalSpacerXS
 
 @Composable
 fun RegisterRoleScreen(
-    onStudentClick: () -> Unit = {},
-    onTeacherClick: () -> Unit = {},
-    onContinueClick: () -> Unit = {},
-    viewModel: RegisterRoleViewModel = viewModel()
+    form: RegisterRoleFormState,
+    onStudentSelected: () -> Unit = {},
+    onTeacherSelected: () -> Unit = {},
+    onAttachmentClick: () -> Unit = {},
+    onContinueClick: () -> Unit = {}
 ) {
-    val form = viewModel.formState.collectAsState().value
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -74,10 +72,7 @@ fun RegisterRoleScreen(
                 label = "Estudiante",
                 modifier = Modifier.weight(1f),
                 isSelected = form.selectedRole == RegisterRoleValues.STUDENT,
-                onClick = {
-                    viewModel.onStudentClicked()
-                    onStudentClick()
-                }
+                onClick = onStudentSelected
             )
 
             HorizontalSpacerS()
@@ -87,10 +82,7 @@ fun RegisterRoleScreen(
                 label = "Profesor",
                 modifier = Modifier.weight(1f),
                 isSelected = form.selectedRole == RegisterRoleValues.TEACHER,
-                onClick = {
-                    viewModel.onTeacherClicked()
-                    onTeacherClick()
-                }
+                onClick = onTeacherSelected
             )
         }
 
@@ -99,9 +91,7 @@ fun RegisterRoleScreen(
 
             UploadAttachmentBox(
                 hasFile = form.hasAttachment,
-                onClick = {
-                    viewModel.onAttachmentClick()
-                }
+                onClick = onAttachmentClick
             )
 
             VerticalSpacerXS()
@@ -132,8 +122,10 @@ fun RegisterRoleScreen(
 private fun RegisterRoleScreenPreview() {
     MentorMindTheme {
         RegisterRoleScreen(
-            onStudentClick = {},
-            onTeacherClick = {},
+            form = RegisterRoleSeeders.teacherSelected,
+            onStudentSelected = {},
+            onTeacherSelected = {},
+            onAttachmentClick = {},
             onContinueClick = {}
         )
     }
