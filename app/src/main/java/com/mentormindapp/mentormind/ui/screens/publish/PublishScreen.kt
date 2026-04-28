@@ -9,13 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mentormindapp.mentormind.R
 import com.mentormindapp.mentormind.ui.components.bottomBar2.BottomNavFourActionsPanel
 import com.mentormindapp.mentormind.ui.components.bottomBar2.CutoutButton
@@ -30,6 +27,8 @@ import com.mentormindapp.mentormind.ui.components.publish.PublishPriceInput
 import com.mentormindapp.mentormind.ui.components.textFields.MentorMindTextField
 import com.mentormindapp.mentormind.ui.components.topBar.AppTopBar
 import com.mentormindapp.mentormind.ui.screens.publish.enums.PublishCategory
+import com.mentormindapp.mentormind.ui.screens.publish.enums.PublishPostType
+import com.mentormindapp.mentormind.ui.screens.publish.seeders.PublishSeeders
 import com.mentormindapp.mentormind.ui.theme.HorizontalSpacerS
 import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
 import com.mentormindapp.mentormind.ui.theme.Spacing
@@ -39,22 +38,28 @@ import com.mentormindapp.mentormind.ui.theme.VerticalSpacerS
 
 @Composable
 fun PublishScreen(
+    uiState: PublishUiState,
     onBackClick: () -> Unit = {},
     onCartClick: () -> Unit = {},
-    onPublishClick: () -> Unit = {},
+    onTitleChanged: (String) -> Unit,
+    onCategoryExpandedChange: (Boolean) -> Unit,
+    onCategorySelected: (PublishCategory) -> Unit,
+    onImagePickerClick: () -> Unit,
+    onPriceChanged: (String) -> Unit,
+    onDescriptionChanged: (String) -> Unit,
+    onPostTypeSelected: (PublishPostType) -> Unit,
+    onPublishAction: () -> Unit,
     onCoursesClick: () -> Unit = {},
     onHomeClick: () -> Unit = {},
     onCreatePostClick: () -> Unit = {},
     onNotificationsClick: () -> Unit = {},
     onProfileClick: () -> Unit = {}
 ) {
-    val viewModel: PublishViewModel = viewModel()
-    val uiState by viewModel.uiState.collectAsState()
     val form = uiState.form
 
     if (uiState.showPostTypeSelector) {
         PublishPostTypeDialog(
-            onPostTypeSelected = viewModel::onPostTypeSelected
+            onPostTypeSelected = onPostTypeSelected
         )
     }
 
@@ -90,7 +95,7 @@ fun PublishScreen(
 
                 MentorMindTextField(
                     value = form.title,
-                    onValueChange = viewModel::onTitleChanged,
+                    onValueChange = onTitleChanged,
                     placeholder = "Título"
                 )
 
@@ -105,8 +110,8 @@ fun PublishScreen(
                         categories = PublishCategory.entries,
                         selectedCategory = form.category,
                         expanded = uiState.isCategoryExpanded,
-                        onExpandedChange = viewModel::onCategoryExpandedChange,
-                        onCategorySelected = viewModel::onCategorySelected,
+                        onExpandedChange = onCategoryExpandedChange,
+                        onCategorySelected = onCategorySelected,
                         modifier = Modifier.weight(1f)
                     )
 
@@ -114,7 +119,7 @@ fun PublishScreen(
 
                     PublishImagePickerBox(
                         hasImage = form.imageUrl.isNotBlank(),
-                        onClick = viewModel::onImagePickerClicked,
+                        onClick = onImagePickerClick,
                         modifier = Modifier.weight(1f)
                     )
 
@@ -123,7 +128,7 @@ fun PublishScreen(
 
                         PublishPriceInput(
                             value = form.price,
-                            onValueChange = viewModel::onPriceChanged,
+                            onValueChange = onPriceChanged,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -133,7 +138,7 @@ fun PublishScreen(
 
                 PublishDescriptionInput(
                     value = form.description,
-                    onValueChange = viewModel::onDescriptionChanged,
+                    onValueChange = onDescriptionChanged,
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -144,12 +149,7 @@ fun PublishScreen(
                     type = MMButtonType.Primary,
                     enabled = form.isValid,
                     modifier = Modifier.fillMaxWidth(0.45f),
-                    onClick = {
-                        if (viewModel.onPublishClicked()) {
-                            viewModel.onPublishNavigationHandled()
-                            onPublishClick()
-                        }
-                    }
+                    onClick = onPublishAction
                 )
             }
 
@@ -189,6 +189,16 @@ fun PublishScreen(
 @Composable
 private fun PublishScreenPreview() {
     MentorMindTheme {
-        PublishScreen()
+        PublishScreen(
+            uiState = PublishSeeders.courseAnnouncement,
+            onTitleChanged = {},
+            onCategoryExpandedChange = {},
+            onCategorySelected = {},
+            onImagePickerClick = {},
+            onPriceChanged = {},
+            onDescriptionChanged = {},
+            onPostTypeSelected = {},
+            onPublishAction = {}
+        )
     }
 }

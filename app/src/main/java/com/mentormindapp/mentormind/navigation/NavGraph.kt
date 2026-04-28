@@ -4,13 +4,15 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.mentormindapp.mentormind.ui.screens.auth.login.LoginScreen
-import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.register.RegisterScreen
-import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.registerRole.RegisterRoleScreen
-import com.mentormindapp.mentormind.ui.screens.feed.FeedScreen
+import com.mentormindapp.mentormind.ui.screens.auth.login.LoginRoute
+import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.register.RegisterRoute
+import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.registerRole.RegisterRoleRoute
+import com.mentormindapp.mentormind.ui.screens.feed.FeedRoute
 import com.mentormindapp.mentormind.ui.screens.onboarding.OnboardingScreen
-import com.mentormindapp.mentormind.ui.screens.publish.PublishScreen
-import com.mentormindapp.mentormind.ui.screens.splash.SplashScreen
+import com.mentormindapp.mentormind.ui.screens.profile.ProfileRoute
+import com.mentormindapp.mentormind.ui.screens.publish.PublishRoute
+import com.mentormindapp.mentormind.ui.screens.splash.SplashDestination
+import com.mentormindapp.mentormind.ui.screens.splash.SplashRoute
 
 @Composable
 fun AppNavGraph(
@@ -23,10 +25,24 @@ fun AppNavGraph(
 
         composable(NavRoutes.SPLASH) {
             // TODO(unfinished): Resolver destino real desde sesión/onboarding persistido.
-            SplashScreen(
-                onNavigate = {
-                    navController.navigate(NavRoutes.ONBOARDING) {
-                        popUpTo(NavRoutes.SPLASH) { inclusive = true }
+            SplashRoute(
+                onNavigate = { destination ->
+                    when (destination) {
+                        SplashDestination.Onboarding -> {
+                            navController.navigate(NavRoutes.ONBOARDING) {
+                                popUpTo(NavRoutes.SPLASH) { inclusive = true }
+                            }
+                        }
+                        SplashDestination.Login -> {
+                            navController.navigate(NavRoutes.LOGIN) {
+                                popUpTo(NavRoutes.SPLASH) { inclusive = true }
+                            }
+                        }
+                        SplashDestination.Home -> {
+                            navController.navigate(NavRoutes.FEED) {
+                                popUpTo(NavRoutes.SPLASH) { inclusive = true }
+                            }
+                        }
                     }
                 }
             )
@@ -45,7 +61,7 @@ fun AppNavGraph(
 
         composable(NavRoutes.LOGIN) {
             // TODO(unfinished): Reemplazar navegación mock por flujo real de autenticación.
-            LoginScreen(
+            LoginRoute(
                 onLoginClick = {
                     navController.navigate(NavRoutes.FEED) {
                         popUpTo(NavRoutes.LOGIN) { inclusive = true }
@@ -59,7 +75,7 @@ fun AppNavGraph(
 
         composable(NavRoutes.REGISTER) {
             // TODO(unfinished): Conectar registro real contra backend.
-            RegisterScreen(
+            RegisterRoute(
                 onNextStepClick = {
                     navController.navigate(NavRoutes.REGISTER_ROLE)
                 },
@@ -71,7 +87,7 @@ fun AppNavGraph(
 
         composable(NavRoutes.REGISTER_ROLE) {
             // TODO(unfinished): Persistir selección de rol y adjuntos en backend.
-            RegisterRoleScreen(
+            RegisterRoleRoute(
                 onStudentClick = {
                     // La navegación final se hace con el botón "Continuar".
                 },
@@ -88,16 +104,19 @@ fun AppNavGraph(
 
         composable(NavRoutes.FEED) {
             // TODO(unfinished): Conectar feed con datos reales paginados desde backend.
-            FeedScreen(
+            FeedRoute(
                 onCreatePostClick = {
                     navController.navigate(NavRoutes.PUBLISH)
+                },
+                onProfileClick = {
+                    navController.navigate(NavRoutes.PROFILE)
                 }
             )
         }
 
         composable(NavRoutes.PUBLISH) {
             // TODO(unfinished): Conectar creación de publicaciones con POST /posts.
-            PublishScreen(
+            PublishRoute(
                 onBackClick = {
                     navController.popBackStack()
                 },
@@ -107,6 +126,31 @@ fun AppNavGraph(
                 onHomeClick = {
                     navController.navigate(NavRoutes.FEED) {
                         popUpTo(NavRoutes.FEED) { inclusive = false }
+                    }
+                },
+                onProfileClick = {
+                    navController.navigate(NavRoutes.PROFILE)
+                }
+            )
+        }
+
+        composable(NavRoutes.PROFILE) {
+            // TODO(unfinished): Conectar perfil real con GET /users/me y perfiles públicos.
+            ProfileRoute(
+                onHomeClick = {
+                    navController.navigate(NavRoutes.FEED) {
+                        popUpTo(NavRoutes.FEED) { inclusive = false }
+                    }
+                },
+                onCreatePostClick = {
+                    navController.navigate(NavRoutes.PUBLISH)
+                },
+                onProfileClick = {
+                    // Ya estamos en Profile.
+                },
+                onUnauthorized = {
+                    navController.navigate(NavRoutes.LOGIN) {
+                        popUpTo(NavRoutes.FEED) { inclusive = true }
                     }
                 }
             )

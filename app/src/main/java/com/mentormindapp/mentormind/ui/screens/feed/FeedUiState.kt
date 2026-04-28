@@ -1,8 +1,10 @@
 package com.mentormindapp.mentormind.ui.screens.feed
 
 import com.mentormindapp.mentormind.ui.components.feedFilter.FeedFilter
+import com.mentormindapp.mentormind.ui.components.feedPostCard.FeedPostUi
 
 data class FeedUiState(
+    val posts: List<FeedPostUi> = emptyList(),
     val selectedFilter: FeedFilter = FeedFilter.DESTACADOS,
     val cartItemsCount: Int = 0,
     val starredPostIndexes: Set<Int> = emptySet(),
