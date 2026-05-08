@@ -133,27 +133,28 @@ fun FeedPostCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                MentorMindButton(
-                    text = "Contratar",
-                    type = MMButtonType.Secondary,
-                    modifier = Modifier.widthIn(min = 132.dp),
-                    onClick = onHireClick
-                )
+                if (post.isCourseAnnouncement) {
+                    MentorMindButton(
+                        text = "Contratar",
+                        type = MMButtonType.Secondary,
+                        modifier = Modifier.widthIn(min = 132.dp),
+                        onClick = onHireClick
+                    )
+                }
+
+                Spacer(modifier = Modifier.weight(1f))
 
                 Row(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.End,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.S),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     FeedPostCommentStat(
                         count = post.commentsCount,
-                        modifier = Modifier.weight(1f),
                         onClick = onCommentClick
                     )
                     FeedPostStarStat(
                         count = post.starsCount,
                         isClicked = isStarClicked,
-                        modifier = Modifier.weight(1f),
                         onClick = onStarClick
                     )
                 }
@@ -175,7 +176,8 @@ private fun FeedPostCardPreview() {
                 imageRes = R.drawable.image_product,
                 avatarRes = R.drawable.ic_profile,
                 commentsCount = 18,
-                starsCount = 42
+                starsCount = 42,
+                isCourseAnnouncement = true
             ),
             onHireClick = {},
             onCommentClick = {},

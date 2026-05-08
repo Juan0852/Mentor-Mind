@@ -11,8 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mentormindapp.mentormind.R
-import com.mentormindapp.mentormind.ui.components.bottomBar2.BottomNavFourActionsPanel
-import com.mentormindapp.mentormind.ui.components.bottomBar2.CutoutButton
+import com.mentormindapp.mentormind.ui.components.bottomBar.BottomNavFourActionsPanel
+import com.mentormindapp.mentormind.ui.components.bottomBar.CutoutButton
 import com.mentormindapp.mentormind.ui.components.cart.CartContent
 import com.mentormindapp.mentormind.ui.components.cart.CartEmptyState
 import com.mentormindapp.mentormind.ui.components.topBar.AppTopBar

@@ -8,6 +8,7 @@ import com.mentormindapp.mentormind.ui.screens.auth.login.LoginRoute
 import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.register.RegisterRoute
 import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.registerRole.RegisterRoleRoute
 import com.mentormindapp.mentormind.ui.screens.cart.CartRoute
+import com.mentormindapp.mentormind.ui.screens.courses.CoursesRoute
 import com.mentormindapp.mentormind.ui.screens.feed.FeedRoute
 import com.mentormindapp.mentormind.ui.screens.onboarding.OnboardingScreen
 import com.mentormindapp.mentormind.ui.screens.profile.ProfileRoute
@@ -112,6 +113,9 @@ fun AppNavGraph(
                 onCreatePostClick = {
                     navController.navigate(NavRoutes.PUBLISH)
                 },
+                onCoursesClick = {
+                    navController.navigate(NavRoutes.COURSES)
+                },
                 onProfileClick = {
                     navController.navigate(NavRoutes.PROFILE)
                 }
@@ -135,6 +139,32 @@ fun AppNavGraph(
                         popUpTo(NavRoutes.FEED) { inclusive = false }
                     }
                 },
+                onCoursesClick = {
+                    navController.navigate(NavRoutes.COURSES)
+                },
+                onProfileClick = {
+                    navController.navigate(NavRoutes.PROFILE)
+                }
+            )
+        }
+
+        composable(NavRoutes.COURSES) {
+            // TODO(unfinished): Conectar catálogo real con cursos publicados desde backend.
+            CoursesRoute(
+                onCartClick = {
+                    navController.navigate(NavRoutes.CART)
+                },
+                onCoursesClick = {
+                    // Ya estamos en Courses.
+                },
+                onHomeClick = {
+                    navController.navigate(NavRoutes.FEED) {
+                        popUpTo(NavRoutes.FEED) { inclusive = false }
+                    }
+                },
+                onCreatePostClick = {
+                    navController.navigate(NavRoutes.PUBLISH)
+                },
                 onProfileClick = {
                     navController.navigate(NavRoutes.PROFILE)
                 }
@@ -155,6 +185,9 @@ fun AppNavGraph(
                 onCreatePostClick = {
                     navController.navigate(NavRoutes.PUBLISH)
                 },
+                onCoursesClick = {
+                    navController.navigate(NavRoutes.COURSES)
+                },
                 onProfileClick = {
                     navController.navigate(NavRoutes.PROFILE)
                 }
@@ -174,6 +207,9 @@ fun AppNavGraph(
                 },
                 onCreatePostClick = {
                     navController.navigate(NavRoutes.PUBLISH)
+                },
+                onCoursesClick = {
+                    navController.navigate(NavRoutes.COURSES)
                 },
                 onProfileClick = {
                     // Ya estamos en Profile.

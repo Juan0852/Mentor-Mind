@@ -8,6 +8,7 @@ object NavRoutes {
     const val REGISTER_ROLE = "register_role"
     const val FEED = "feed"
     const val PUBLISH = "publish"
+    const val COURSES = "courses"
     const val CART = "cart"
     const val PROFILE = "profile"
 }

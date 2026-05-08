@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -19,16 +20,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.mentormindapp.mentormind.ui.components.buttons.ShoppingCartButton
 import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
+import com.mentormindapp.mentormind.ui.theme.Spacing
 
 @Composable
 fun AppTopBar(
     title: String,
     modifier: Modifier = Modifier,
     showBackButton: Boolean = false,
+    showShoppingCartButton: Boolean = false,
+    shoppingCartButtonSize: Dp = 36.dp,
+    shoppingCartButtonEnabled: Boolean = false,
+    shoppingCartBadgeCount: Int = 0,
     hasRoundedBottomCorners: Boolean = true,
     onBackClicked: (() -> Unit)? = null,
+    onShoppingCartClicked: () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {}
 
 ) {
@@ -72,8 +81,19 @@ fun AppTopBar(
             Row(
                 modifier = Modifier.align(Alignment.CenterEnd),
                 verticalAlignment = Alignment.CenterVertically,
-                content = actions
-            )
+            ) {
+                if (showShoppingCartButton) {
+                    ShoppingCartButton(
+                        size = shoppingCartButtonSize,
+                        enabled = shoppingCartButtonEnabled,
+                        badgeCount = shoppingCartBadgeCount,
+                        modifier = Modifier.padding(end = Spacing.M),
+                        onClick = onShoppingCartClicked
+                    )
+                }
+
+                actions()
+            }
         }
     }
 }
@@ -83,14 +103,14 @@ private fun AppTopBarNavigationIcon(
     showBackButton: Boolean,
     onBackClicked: (() -> Unit)?
 ) {
-            if (showBackButton && onBackClicked != null) {
-                IconButton(onClick = onBackClicked) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Volver"
-                    )
-                }
-            }
+    if (showBackButton && onBackClicked != null) {
+        IconButton(onClick = onBackClicked) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Volver"
+            )
+        }
+    }
 }
 
 @Preview(showBackground = true)
@@ -122,6 +142,20 @@ private fun AppTopBarPreview_FlatBottom() {
         AppTopBar(
             title = "Feed",
             hasRoundedBottomCorners = false
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun AppTopBarPreview_WithCart() {
+    MentorMindTheme {
+        AppTopBar(
+            title = "Feed",
+            showShoppingCartButton = true,
+            shoppingCartButtonEnabled = true,
+            shoppingCartBadgeCount = 2,
+            onShoppingCartClicked = {}
         )
     }
 }

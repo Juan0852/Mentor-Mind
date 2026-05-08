@@ -14,9 +14,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Scaffold
 import com.mentormindapp.mentormind.R
-import com.mentormindapp.mentormind.ui.components.bottomBar2.BottomNavFourActionsPanel
-import com.mentormindapp.mentormind.ui.components.bottomBar2.CutoutButton
-import com.mentormindapp.mentormind.ui.components.buttons.ShoppingCartButton
+import com.mentormindapp.mentormind.ui.components.bottomBar.BottomNavFourActionsPanel
+import com.mentormindapp.mentormind.ui.components.bottomBar.CutoutButton
 import com.mentormindapp.mentormind.ui.components.feedFilter.FeedFilter
 import com.mentormindapp.mentormind.ui.components.feedFilter.FeedFilterTabs
 import com.mentormindapp.mentormind.ui.components.feedPostCard.FeedPostCard
@@ -51,17 +50,10 @@ fun FeedScreen(
             AppTopBar(
                 title = "Feed",
                 hasRoundedBottomCorners = false,
-                actions = {
-                    ShoppingCartButton(
-                        size = 36.dp,
-                        enabled = uiState.cartItemsCount > 0,
-                        badgeCount = uiState.cartItemsCount,
-                        modifier = Modifier.padding(end = Spacing.M),
-                        onClick = {
-                            onCartClick()
-                        }
-                    )
-                }
+                showShoppingCartButton = true,
+                shoppingCartButtonEnabled = uiState.cartItemsCount > 0,
+                shoppingCartBadgeCount = uiState.cartItemsCount,
+                onShoppingCartClicked = onCartClick
             )
         }
     ) { innerPadding ->
@@ -150,6 +142,20 @@ private fun FeedScreenPreview() {
         FeedScreen(
             uiState = FeedUiState(),
             posts = FeedSeeders.samplePosts,
+            onFilterSelected = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun FeedScreenCommunityPostsPreview() {
+    MentorMindTheme {
+        FeedScreen(
+            uiState = FeedUiState(),
+            posts = FeedSeeders.samplePosts.map { post ->
+                post.copy(isCourseAnnouncement = false)
+            },
             onFilterSelected = {}
         )
     }
