@@ -1,4 +1,4 @@
-package com.mentormindapp.mentormind.ui.components.gameCard
+package com.mentormindapp.mentormind.ui.components.courseCard
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,10 +35,11 @@ import com.mentormindapp.mentormind.R
 import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
 
 @Composable
-fun GameCard(
-    model: GameCardUiModel,
+fun CourseCard(
+    model: CourseCardUiModel,
     selected: Boolean,
     onClick: () -> Unit,
+    onRemoveClick: (() -> Unit)? = null
 ) {
     Card(
         modifier = Modifier
@@ -60,24 +63,23 @@ fun GameCard(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Icono de selección
             Icon(
                 imageVector = Icons.Default.CheckCircle,
                 contentDescription = "Elemento seleccionado",
                 tint = if (selected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outline,
                 modifier = Modifier
-                    .align(Alignment.CenterVertically) // Alinea el icono verticalmente
-                    .padding(4.dp) // Un poco de espacio desde el borde
+                    .align(Alignment.CenterVertically)
+                    .padding(4.dp)
                     .background(
                         color = Color.Transparent,
-                        CircleShape
-                    ) // Fondo para contraste
+                        shape = CircleShape
+                    )
                     .size(24.dp)
             )
-            // Imagen
+
             Image(
                 painter = painterResource(id = model.image),
-                contentDescription = "Cover for ${model.title}",
+                contentDescription = "Portada de ${model.title}",
                 modifier = Modifier
                     .size(100.dp, 150.dp)
                     .clip(MaterialTheme.shapes.extraSmall),
@@ -86,8 +88,9 @@ fun GameCard(
 
             Spacer(Modifier.width(16.dp))
 
-            // Texto
-            Column {
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
                 Text(
                     text = model.title,
                     style = MaterialTheme.typography.titleSmall,
@@ -105,7 +108,7 @@ fun GameCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Image(
                         painter = painterResource(id = model.technologyIcon),
-                        contentDescription = "Icono de tecnología ${model.technologyText}",
+                        contentDescription = "Icono de tecnologia ${model.technologyText}",
                         modifier = Modifier.size(24.dp)
                     )
 
@@ -118,46 +121,57 @@ fun GameCard(
                     )
                 }
             }
+
+            if (onRemoveClick != null) {
+                IconButton(onClick = onRemoveClick) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Eliminar articulo",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
     }
 }
 
-
 @Preview(showBackground = true)
 @Composable
-private fun GameCardPreview() {
+private fun CourseCardPreview() {
     MentorMindTheme {
-        GameCard(
-            model = GameCardUiModel(
+        CourseCard(
+            model = CourseCardUiModel(
                 id = "1",
-                image = R.drawable.image_product, // usa cualquier drawable que tengas
+                image = R.drawable.image_product,
                 title = "Curso de Kotlin Avanzado",
-                authorName = "Juan Pérez",
-                formattedPrice = "14,99 €",
+                authorName = "Juan Perez",
+                formattedPrice = "14,99 EUR",
                 technologyText = "Kotlin",
-                technologyIcon = R.drawable.ic_launcher_foreground
+                technologyIcon = R.drawable.badge_language_java
             ),
             onClick = {},
             selected = false
         )
     }
 }
+
 @Preview(showBackground = true)
 @Composable
-private fun GameCardPreview1() {
+private fun SelectedCourseCardPreview() {
     MentorMindTheme {
-        GameCard(
-            model = GameCardUiModel(
+        CourseCard(
+            model = CourseCardUiModel(
                 id = "1",
-                image = R.drawable.image_product, // usa cualquier drawable que tengas
+                image = R.drawable.image_product,
                 title = "Curso de Kotlin Avanzado",
-                authorName = "Juan Pérez",
-                formattedPrice = "14,99 €",
+                authorName = "Juan Perez",
+                formattedPrice = "14,99 EUR",
                 technologyText = "Kotlin",
-                technologyIcon = R.drawable.ic_launcher_foreground
+                technologyIcon = R.drawable.badge_language_java
             ),
             onClick = {},
-            selected = true
+            selected = true,
+            onRemoveClick = {}
         )
     }
 }

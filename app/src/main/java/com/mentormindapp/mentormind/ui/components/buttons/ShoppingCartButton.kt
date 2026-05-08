@@ -3,9 +3,11 @@ package com.mentormindapp.mentormind.ui.components.buttons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mentormindapp.mentormind.R
 import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
 
@@ -64,16 +67,19 @@ fun ShoppingCartButton(
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .offset { IntOffset(x = -5, y = -1) }
-                    .size(16.dp)
+                    .offset { IntOffset(x = 4, y = -4) }
+                    .height(18.dp)
+                    .widthIn(min = 18.dp)
                     .clip(CircleShape)
-                    .background(color = MaterialTheme.colorScheme.onTertiary),
+                    .background(color = MaterialTheme.colorScheme.error)
+                    .padding(horizontal = 4.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = badgeCount.toString(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurface
+                    text = if (badgeCount > 99) "99+" else badgeCount.toString(),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                    color = MaterialTheme.colorScheme.onError,
+                    maxLines = 1
                 )
             }
         }

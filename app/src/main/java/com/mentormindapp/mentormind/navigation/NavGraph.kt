@@ -7,6 +7,7 @@ import androidx.navigation.compose.composable
 import com.mentormindapp.mentormind.ui.screens.auth.login.LoginRoute
 import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.register.RegisterRoute
 import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.registerRole.RegisterRoleRoute
+import com.mentormindapp.mentormind.ui.screens.cart.CartRoute
 import com.mentormindapp.mentormind.ui.screens.feed.FeedRoute
 import com.mentormindapp.mentormind.ui.screens.onboarding.OnboardingScreen
 import com.mentormindapp.mentormind.ui.screens.profile.ProfileRoute
@@ -105,6 +106,9 @@ fun AppNavGraph(
         composable(NavRoutes.FEED) {
             // TODO(unfinished): Conectar feed con datos reales paginados desde backend.
             FeedRoute(
+                onCartClick = {
+                    navController.navigate(NavRoutes.CART)
+                },
                 onCreatePostClick = {
                     navController.navigate(NavRoutes.PUBLISH)
                 },
@@ -120,6 +124,9 @@ fun AppNavGraph(
                 onBackClick = {
                     navController.popBackStack()
                 },
+                onCartClick = {
+                    navController.navigate(NavRoutes.CART)
+                },
                 onPublishClick = {
                     navController.popBackStack()
                 },
@@ -134,9 +141,32 @@ fun AppNavGraph(
             )
         }
 
+        composable(NavRoutes.CART) {
+            // TODO(unfinished): Conectar carrito real con los endpoints de compra cuando existan.
+            CartRoute(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onHomeClick = {
+                    navController.navigate(NavRoutes.FEED) {
+                        popUpTo(NavRoutes.FEED) { inclusive = false }
+                    }
+                },
+                onCreatePostClick = {
+                    navController.navigate(NavRoutes.PUBLISH)
+                },
+                onProfileClick = {
+                    navController.navigate(NavRoutes.PROFILE)
+                }
+            )
+        }
+
         composable(NavRoutes.PROFILE) {
             // TODO(unfinished): Conectar perfil real con GET /users/me y perfiles públicos.
             ProfileRoute(
+                onCartClick = {
+                    navController.navigate(NavRoutes.CART)
+                },
                 onHomeClick = {
                     navController.navigate(NavRoutes.FEED) {
                         popUpTo(NavRoutes.FEED) { inclusive = false }

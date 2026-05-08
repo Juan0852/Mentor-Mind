@@ -50,6 +50,7 @@ fun FeedScreen(
         topBar = {
             AppTopBar(
                 title = "Feed",
+                hasRoundedBottomCorners = false,
                 actions = {
                     ShoppingCartButton(
                         size = 36.dp,
