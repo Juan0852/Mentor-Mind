@@ -1,4 +1,4 @@
-    package com.mentormindapp.mentormind.ui.components.feedPostCard.feedPostStatistic
+package com.mentormindapp.mentormind.ui.components.feedPostCard.feedPostStatistic
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable

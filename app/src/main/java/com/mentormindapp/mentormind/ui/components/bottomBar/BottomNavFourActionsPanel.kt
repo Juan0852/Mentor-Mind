@@ -1,4 +1,4 @@
-package com.mentormindapp.mentormind.ui.components.bottomBar2
+package com.mentormindapp.mentormind.ui.components.bottomBar
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

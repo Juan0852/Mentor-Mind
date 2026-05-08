@@ -15,9 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mentormindapp.mentormind.R
-import com.mentormindapp.mentormind.ui.components.bottomBar2.BottomNavFourActionsPanel
-import com.mentormindapp.mentormind.ui.components.bottomBar2.CutoutButton
-import com.mentormindapp.mentormind.ui.components.buttons.ShoppingCartButton
+import com.mentormindapp.mentormind.ui.components.bottomBar.BottomNavFourActionsPanel
+import com.mentormindapp.mentormind.ui.components.bottomBar.CutoutButton
 import com.mentormindapp.mentormind.ui.components.profile.ProfileEmptyStateCard
 import com.mentormindapp.mentormind.ui.components.profile.ProfileEditDialog
 import com.mentormindapp.mentormind.ui.components.profile.ProfileErrorStateCard
@@ -62,14 +61,9 @@ fun ProfileScreen(
         topBar = {
             AppTopBar(
                 title = "Perfil",
-                actions = {
-                    ShoppingCartButton(
-                        size = 36.dp,
-                        enabled = false,
-                        modifier = Modifier.padding(end = Spacing.M),
-                        onClick = onCartClick
-                    )
-                }
+                showShoppingCartButton = true,
+                shoppingCartButtonEnabled = false,
+                onShoppingCartClicked = onCartClick
             )
         }
     ) { innerPadding ->

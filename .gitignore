@@ -16,6 +16,5 @@
 .cxx
 local.properties
 
-# Generated local notes
-/docs/DIAGRAMAS_DISENO.md
-/docs/FRONTEND_ESTADO_ACTUAL.md
+# Local/private docs
+/docs/*.md

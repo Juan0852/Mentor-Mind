@@ -8,5 +8,6 @@ data class FeedPostUi(
     val imageRes: Int,
     val avatarRes: Int,
     val commentsCount: Int,
-    val starsCount: Int
+    val starsCount: Int,
+    val isCourseAnnouncement: Boolean = false
 )
