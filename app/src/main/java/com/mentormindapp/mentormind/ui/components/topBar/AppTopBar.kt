@@ -1,34 +1,88 @@
 package com.mentormindapp.mentormind.ui.components.topBar
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppTopBar(
     title: String,
     modifier: Modifier = Modifier,
     showBackButton: Boolean = false,
+    hasRoundedBottomCorners: Boolean = true,
     onBackClicked: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {}
 
 ) {
-    CenterAlignedTopAppBar(
-        modifier = modifier,
-        title = {
-            Text(text = title)
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = if (hasRoundedBottomCorners) {
+            RoundedCornerShape(
+                bottomStart = 20.dp,
+                bottomEnd = 20.dp
+            )
+        } else {
+            RectangleShape
         },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            titleContentColor = MaterialTheme.colorScheme.onSurface
-        ),
-        navigationIcon = {
+        color = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shadowElevation = 3.dp
+    ) {
+        Box(
+            modifier = Modifier
+                .statusBarsPadding()
+                .fillMaxWidth()
+                .height(64.dp)
+        ) {
+            Row(
+                modifier = Modifier.align(Alignment.CenterStart),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AppTopBarNavigationIcon(
+                    showBackButton = showBackButton,
+                    onBackClicked = onBackClicked
+                )
+            }
+
+            Text(
+                text = title,
+                modifier = Modifier.align(Alignment.Center),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            Row(
+                modifier = Modifier.align(Alignment.CenterEnd),
+                verticalAlignment = Alignment.CenterVertically,
+                content = actions
+            )
+        }
+    }
+}
+
+@Composable
+private fun AppTopBarNavigationIcon(
+    showBackButton: Boolean,
+    onBackClicked: (() -> Unit)?
+) {
             if (showBackButton && onBackClicked != null) {
                 IconButton(onClick = onBackClicked) {
                     Icon(
@@ -37,9 +91,6 @@ fun AppTopBar(
                     )
                 }
             }
-        },
-        actions = actions
-    )
 }
 
 @Preview(showBackground = true)
@@ -60,6 +111,17 @@ private fun AppTopBarPreview_WithBack() {
             title = "Detalle",
             showBackButton = true,
             onBackClicked = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun AppTopBarPreview_FlatBottom() {
+    MentorMindTheme {
+        AppTopBar(
+            title = "Feed",
+            hasRoundedBottomCorners = false
         )
     }
 }
