@@ -12,5 +12,7 @@ data class CourseCardUiModel(
     val classPlan: List<CourseClassUiModel>,
     val formattedPrice: String,
     val technologyText: String,
-    @param:DrawableRes val technologyIcon: Int
+    @param:DrawableRes val technologyIcon: Int,
+    val isAvailable: Boolean = true,
+    val availabilityLabel: String? = null
 )

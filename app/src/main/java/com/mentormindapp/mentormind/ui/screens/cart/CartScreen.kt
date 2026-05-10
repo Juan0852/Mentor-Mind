@@ -66,8 +66,6 @@ fun CartScreen(
             } else {
                 CartContent(
                     items = uiState.items,
-                    totalItems = uiState.totalItems,
-                    subtotalCents = uiState.subtotalCents,
                     isCheckoutLoading = uiState.isCheckoutLoading,
                     onRemoveItem = onRemoveItem,
                     onCheckoutClick = onCheckoutClick

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,13 +21,27 @@ import java.util.Locale
 @Composable
 fun CartContent(
     items: List<CartItemUi>,
-    totalItems: Int,
-    subtotalCents: Int,
     isCheckoutLoading: Boolean,
     onRemoveItem: (Int) -> Unit,
     onCheckoutClick: () -> Unit
 ) {
     var expandedItemIds by rememberSaveable { mutableStateOf(emptySet<Int>()) }
+    var selectedItemIds by rememberSaveable {
+        mutableStateOf(items.filter { item -> item.isAvailable }.map { item -> item.id }.toSet())
+    }
+    val itemIds = items.map { item -> item.id }.toSet()
+    var knownItemIds by rememberSaveable { mutableStateOf(itemIds) }
+    val availableItemIds = items.filter { item -> item.isAvailable }.map { item -> item.id }.toSet()
+    val selectedItems = items.filter { item -> selectedItemIds.contains(item.id) }
+
+    LaunchedEffect(itemIds, availableItemIds) {
+        val newAvailableItemIds = availableItemIds - knownItemIds
+        selectedItemIds = selectedItemIds
+            .intersect(itemIds)
+            .intersect(availableItemIds) + newAvailableItemIds
+        expandedItemIds = expandedItemIds.intersect(itemIds)
+        knownItemIds = itemIds
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -44,8 +59,16 @@ fun CartContent(
         ) { item ->
             CourseCard(
                 model = item.toCourseCardUiModel(),
-                selected = true,
-                onClick = {},
+                selected = item.isAvailable && selectedItemIds.contains(item.id),
+                onClick = {
+                    if (item.isAvailable) {
+                        selectedItemIds = if (selectedItemIds.contains(item.id)) {
+                            selectedItemIds - item.id
+                        } else {
+                            selectedItemIds + item.id
+                        }
+                    }
+                },
                 isExpanded = expandedItemIds.contains(item.id),
                 onExpandClick = {
                     expandedItemIds = if (expandedItemIds.contains(item.id)) {
@@ -60,9 +83,10 @@ fun CartContent(
 
         item {
             CartSummaryCard(
-                totalItems = totalItems,
-                subtotalCents = subtotalCents,
+                totalItems = selectedItems.size,
+                subtotalCents = selectedItems.sumOf { item -> item.priceCents },
                 isCheckoutLoading = isCheckoutLoading,
+                enabled = selectedItems.isNotEmpty(),
                 onCheckoutClick = onCheckoutClick
             )
         }
@@ -79,7 +103,9 @@ private fun CartItemUi.toCourseCardUiModel(): CourseCardUiModel {
         classPlan = classPlan,
         formattedPrice = formatPrice(priceCents),
         technologyText = technologyText,
-        technologyIcon = technologyIconRes
+        technologyIcon = technologyIconRes,
+        isAvailable = isAvailable,
+        availabilityLabel = availabilityLabel
     )
 }
 

@@ -28,12 +28,11 @@ import com.mentormindapp.mentormind.ui.theme.Spacing
 
 @Composable
 fun PublishPostTypeDialog(
-    onPostTypeSelected: (PublishPostType) -> Unit
+    onPostTypeSelected: (PublishPostType) -> Unit,
+    onDismissWithoutSelection: () -> Unit = {}
 ) {
     Dialog(
-        onDismissRequest = {
-            onPostTypeSelected(PublishPostType.COMMUNITY_POST)
-        }
+        onDismissRequest = onDismissWithoutSelection
     ) {
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -121,7 +120,8 @@ private fun PublishPostTypeOption(
 private fun PublishPostTypeDialogPreview() {
     MentorMindTheme {
         PublishPostTypeDialog(
-            onPostTypeSelected = {}
+            onPostTypeSelected = {},
+            onDismissWithoutSelection = {}
         )
     }
 }

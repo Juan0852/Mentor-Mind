@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -98,6 +99,20 @@ fun CourseCatalogCard(
 
                     Spacer(Modifier.height(8.dp))
 
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.XS)
+                    ) {
+                        CourseStatusChip(status = model.status)
+                        Text(
+                            text = "${model.currentParticipants}/${model.maxParticipants} estudiantes",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Image(
                             painter = painterResource(id = model.technologyIcon),
@@ -142,17 +157,50 @@ fun CourseCatalogCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
-                    CourseClassTimeline(classes = model.classPlan)
+                    CourseClassTimeline(
+                        classes = model.classPlan,
+                        highlightColor = MaterialTheme.colorScheme.tertiary
+                    )
 
                     MentorMindButton(
-                        text = "UNIRME A LA SALA",
+                        text = when (model.status) {
+                            CourseCatalogStatus.Enrolled,
+                            CourseCatalogStatus.Owner -> "UNIRME A LA SALA"
+                            CourseCatalogStatus.Full -> "CURSO LLENO"
+                            CourseCatalogStatus.Available -> "VER SALA"
+                        },
                         type = MMButtonType.Secondary,
+                        enabled = model.status != CourseCatalogStatus.Full,
                         modifier = Modifier.fillMaxWidth(),
                         onClick = onMessagesClick
                     )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CourseStatusChip(status: CourseCatalogStatus) {
+    val chipColor = when (status) {
+        CourseCatalogStatus.Available -> MaterialTheme.colorScheme.tertiary
+        CourseCatalogStatus.Full -> MaterialTheme.colorScheme.error
+        CourseCatalogStatus.Enrolled -> MaterialTheme.colorScheme.secondary
+        CourseCatalogStatus.Owner -> MaterialTheme.colorScheme.primary
+    }
+
+    Box(
+        modifier = Modifier
+            .clip(MaterialTheme.shapes.small)
+            .background(chipColor.copy(alpha = 0.16f))
+            .padding(horizontal = Spacing.S, vertical = Spacing.XXS)
+    ) {
+        Text(
+            text = status.label,
+            style = MaterialTheme.typography.labelSmall,
+            color = chipColor,
+            fontWeight = FontWeight.Bold
+        )
     }
 }
 
@@ -194,6 +242,9 @@ private fun CourseCatalogCardPreview() {
                 authorName = "MentorMind Team",
                 description = "Aprende a construir interfaces modernas con estado, navegacion y componentes reutilizables.",
                 formattedPrice = "24.99 EUR",
+                currentParticipants = 8,
+                maxParticipants = 10,
+                status = CourseCatalogStatus.Enrolled,
                 nextClassStartsIn = "02:15:00",
                 nextClassTitle = "Estado y recomposicion",
                 classPlan = listOf(

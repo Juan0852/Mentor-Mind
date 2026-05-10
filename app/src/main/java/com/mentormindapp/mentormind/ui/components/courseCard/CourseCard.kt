@@ -2,7 +2,9 @@ package com.mentormindapp.mentormind.ui.components.courseCard
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,7 +53,7 @@ fun CourseCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clickable(onClick = onClick),
+            .clickable(enabled = model.isAvailable, onClick = onClick),
         shape = MaterialTheme.shapes.medium,
         elevation = CardDefaults.cardElevation(
             defaultElevation = if (selected) 6.dp else 1.dp
@@ -114,6 +116,14 @@ fun CourseCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+
+                    if (model.availabilityLabel != null) {
+                        Spacer(Modifier.height(Spacing.XS))
+                        CourseAvailabilityChip(
+                            label = model.availabilityLabel,
+                            isAvailable = model.isAvailable
+                        )
+                    }
 
                     Spacer(Modifier.height(8.dp))
 
@@ -180,10 +190,38 @@ fun CourseCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
-                    CourseClassTimeline(classes = model.classPlan)
+                    CourseClassTimeline(
+                        classes = model.classPlan,
+                        highlightColor = MaterialTheme.colorScheme.tertiary
+                    )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CourseAvailabilityChip(
+    label: String,
+    isAvailable: Boolean
+) {
+    val chipColor = if (isAvailable) {
+        MaterialTheme.colorScheme.tertiary
+    } else {
+        MaterialTheme.colorScheme.error
+    }
+
+    Box(
+        modifier = Modifier
+            .clip(MaterialTheme.shapes.small)
+            .background(chipColor.copy(alpha = 0.16f))
+            .padding(horizontal = Spacing.S, vertical = Spacing.XXS)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = chipColor
+        )
     }
 }
 
@@ -201,7 +239,8 @@ private fun CourseCardUnselectedCollapsedPreview() {
                 classPlan = previewClassPlan,
                 formattedPrice = "14,99 EUR",
                 technologyText = "Kotlin",
-                technologyIcon = R.drawable.badge_language_java
+                technologyIcon = R.drawable.badge_language_java,
+                availabilityLabel = "Disponible"
             ),
             onClick = {},
             selected = false,
@@ -273,5 +312,6 @@ private val previewCourseCard = CourseCardUiModel(
     classPlan = previewClassPlan,
     formattedPrice = "14,99 EUR",
     technologyText = "Kotlin",
-    technologyIcon = R.drawable.badge_language_java
+    technologyIcon = R.drawable.badge_language_java,
+    availabilityLabel = "Disponible"
 )

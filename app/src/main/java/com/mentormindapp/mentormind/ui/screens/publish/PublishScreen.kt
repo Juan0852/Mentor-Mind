@@ -63,6 +63,7 @@ fun PublishScreen(
     onCourseClassChanged: (PublishCourseClassForm) -> Unit,
     onDescriptionChanged: (String) -> Unit,
     onPostTypeSelected: (PublishPostType) -> Unit,
+    onPostTypeDismissed: () -> Unit = {},
     onPublishAction: () -> Unit,
     onCoursesClick: () -> Unit = {},
     onHomeClick: () -> Unit = {},
@@ -84,7 +85,8 @@ fun PublishScreen(
 
     if (uiState.showPostTypeSelector) {
         PublishPostTypeDialog(
-            onPostTypeSelected = onPostTypeSelected
+            onPostTypeSelected = onPostTypeSelected,
+            onDismissWithoutSelection = onPostTypeDismissed
         )
     }
 
@@ -278,6 +280,7 @@ private fun PublishScreenPreview() {
             onCourseClassChanged = {},
             onDescriptionChanged = {},
             onPostTypeSelected = {},
+            onPostTypeDismissed = {},
             onPublishAction = {}
         )
     }
