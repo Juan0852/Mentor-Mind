@@ -35,6 +35,7 @@ fun PublishRoute(
         onCourseClassChanged = viewModel::onCourseClassChanged,
         onDescriptionChanged = viewModel::onDescriptionChanged,
         onPostTypeSelected = viewModel::onPostTypeSelected,
+        onPostTypeDismissed = onHomeClick,
         onPublishAction = {
             if (viewModel.onPublishClicked()) {
                 viewModel.onPublishNavigationHandled()

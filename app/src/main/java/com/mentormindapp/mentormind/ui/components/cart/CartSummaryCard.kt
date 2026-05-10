@@ -23,6 +23,7 @@ fun CartSummaryCard(
     totalItems: Int,
     subtotalCents: Int,
     isCheckoutLoading: Boolean,
+    enabled: Boolean = true,
     onCheckoutClick: () -> Unit
 ) {
     Card(
@@ -46,7 +47,11 @@ fun CartSummaryCard(
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                     Text(
-                        text = "$totalItems servicios seleccionados",
+                        text = if (totalItems == 1) {
+                            "1 curso seleccionado"
+                        } else {
+                            "$totalItems cursos seleccionados"
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )
@@ -63,7 +68,7 @@ fun CartSummaryCard(
             MentorMindButton(
                 text = if (isCheckoutLoading) "PROCESANDO" else "FINALIZAR COMPRA",
                 type = MMButtonType.Primary,
-                enabled = !isCheckoutLoading,
+                enabled = enabled && !isCheckoutLoading,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = onCheckoutClick
             )

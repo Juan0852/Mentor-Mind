@@ -10,9 +10,21 @@ data class CourseCatalogCardUiModel(
     val authorName: String,
     val description: String,
     val formattedPrice: String,
+    val currentParticipants: Int,
+    val maxParticipants: Int,
+    val status: CourseCatalogStatus = CourseCatalogStatus.Available,
     val nextClassStartsIn: String,
     val nextClassTitle: String,
     val classPlan: List<CourseClassUiModel>,
     val technologyText: String,
     @param:DrawableRes val technologyIcon: Int
 )
+
+enum class CourseCatalogStatus(
+    val label: String
+) {
+    Available("Disponible"),
+    Full("Curso lleno"),
+    Enrolled("Inscrito"),
+    Owner("Tu curso")
+}

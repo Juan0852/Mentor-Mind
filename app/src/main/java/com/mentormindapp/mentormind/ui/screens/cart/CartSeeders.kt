@@ -23,7 +23,8 @@ object CartSeeders {
                 imageRes = R.drawable.image_cart_compose_mentorship_seeder,
                 priceCents = 2499,
                 technologyText = "Kotlin",
-                technologyIconRes = R.drawable.badge_language_java
+                technologyIconRes = R.drawable.badge_language_java,
+                availabilityLabel = "Disponible"
             ),
             CartItemUi(
                 id = 2,
@@ -40,7 +41,9 @@ object CartSeeders {
                 imageRes = R.drawable.image_cart_android_review_seeder,
                 priceCents = 3999,
                 technologyText = "Android",
-                technologyIconRes = R.drawable.badge_language_java
+                technologyIconRes = R.drawable.badge_language_java,
+                isAvailable = false,
+                availabilityLabel = "Cupos agotados"
             )
         )
     }

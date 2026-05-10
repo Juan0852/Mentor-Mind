@@ -2,6 +2,7 @@ package com.mentormindapp.mentormind.ui.screens.courses.seeders
 
 import com.mentormindapp.mentormind.R
 import com.mentormindapp.mentormind.ui.components.courseCatalogCard.CourseCatalogCardUiModel
+import com.mentormindapp.mentormind.ui.components.courseCatalogCard.CourseCatalogStatus
 import com.mentormindapp.mentormind.ui.components.courseTimeline.CourseClassUiModel
 
 object CoursesSeeders {
@@ -13,6 +14,9 @@ object CoursesSeeders {
             authorName = "MentorMind Team",
             description = "Aprende a construir interfaces modernas con estado, navegacion y componentes reutilizables en Jetpack Compose.",
             formattedPrice = "24.99 EUR",
+            currentParticipants = 8,
+            maxParticipants = 10,
+            status = CourseCatalogStatus.Enrolled,
             nextClassStartsIn = "02:15:00",
             nextClassTitle = "Estado y recomposicion",
             classPlan = listOf(
@@ -34,6 +38,9 @@ object CoursesSeeders {
             authorName = "Carlos Dev",
             description = "Organiza casos de uso, repositorios y modelos UI para que tus features escalen sin volverse inmanejables.",
             formattedPrice = "39.99 EUR",
+            currentParticipants = 10,
+            maxParticipants = 10,
+            status = CourseCatalogStatus.Full,
             nextClassStartsIn = "04:40:00",
             nextClassTitle = "Casos de uso y contratos",
             classPlan = listOf(
@@ -54,6 +61,9 @@ object CoursesSeeders {
             authorName = "Ana Garcia",
             description = "Refuerza HTML, CSS y JavaScript con ejercicios progresivos orientados a crear interfaces limpias.",
             formattedPrice = "19.99 EUR",
+            currentParticipants = 4,
+            maxParticipants = 10,
+            status = CourseCatalogStatus.Available,
             nextClassStartsIn = "01:05:00",
             nextClassTitle = "Layout responsive",
             classPlan = listOf(

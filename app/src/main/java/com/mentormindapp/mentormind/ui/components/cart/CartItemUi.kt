@@ -12,5 +12,7 @@ data class CartItemUi(
     @param:DrawableRes val imageRes: Int,
     val priceCents: Int,
     val technologyText: String,
-    @param:DrawableRes val technologyIconRes: Int
+    @param:DrawableRes val technologyIconRes: Int,
+    val isAvailable: Boolean = true,
+    val availabilityLabel: String? = null
 )

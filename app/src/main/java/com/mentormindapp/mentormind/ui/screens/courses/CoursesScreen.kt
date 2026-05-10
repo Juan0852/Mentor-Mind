@@ -17,6 +17,7 @@ import com.mentormindapp.mentormind.ui.components.bottomBar.BottomNavFourActions
 import com.mentormindapp.mentormind.ui.components.bottomBar.CutoutButton
 import com.mentormindapp.mentormind.ui.components.courseCatalogCard.CourseCatalogCard
 import com.mentormindapp.mentormind.ui.components.courseCatalogCard.CourseCatalogCardUiModel
+import com.mentormindapp.mentormind.ui.components.courseCatalogCard.CourseCatalogStatus
 import com.mentormindapp.mentormind.ui.components.courseTimeline.CourseClassUiModel
 import com.mentormindapp.mentormind.ui.components.topBar.AppTopBar
 import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
@@ -124,6 +125,9 @@ private val previewCourses = listOf(
         authorName = "MentorMind Team",
         description = "Aprende a construir interfaces modernas con estado, navegacion y componentes reutilizables.",
         formattedPrice = "24.99 EUR",
+        currentParticipants = 8,
+        maxParticipants = 10,
+        status = CourseCatalogStatus.Enrolled,
         nextClassStartsIn = "02:15:00",
         nextClassTitle = "Estado y recomposicion",
         classPlan = listOf(
@@ -143,6 +147,9 @@ private val previewCourses = listOf(
         authorName = "Carlos Dev",
         description = "Organiza casos de uso, repositorios y modelos UI para que tus features escalen sin volverse inmanejables.",
         formattedPrice = "39.99 EUR",
+        currentParticipants = 10,
+        maxParticipants = 10,
+        status = CourseCatalogStatus.Full,
         nextClassStartsIn = "04:40:00",
         nextClassTitle = "Casos de uso y contratos",
         classPlan = listOf(
