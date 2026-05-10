@@ -1,6 +1,7 @@
 package com.mentormindapp.mentormind.ui.screens.publish
 
 import androidx.lifecycle.ViewModel
+import com.mentormindapp.mentormind.ui.components.imageCrop.ImageCropUiModel
 import com.mentormindapp.mentormind.ui.screens.publish.enums.PublishCategory
 import com.mentormindapp.mentormind.ui.screens.publish.enums.PublishPostType
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,17 +56,20 @@ class PublishViewModel : ViewModel() {
         }
     }
 
-    fun onImagePickerClicked() {
+    fun onImageSelected(imageUri: String) {
         _uiState.update { state ->
             state.copy(
                 form = state.form.copy(
-                    imageUrl = if (state.form.imageUrl.isBlank()) {
-                        "local-preview://selected-image"
-                    } else {
-                        ""
-                    }
+                    imageUrl = imageUri,
+                    imageCrop = ImageCropUiModel.Default
                 )
             )
+        }
+    }
+
+    fun onImageCropChanged(imageCrop: ImageCropUiModel) {
+        _uiState.update { state ->
+            state.copy(form = state.form.copy(imageCrop = imageCrop))
         }
     }
 

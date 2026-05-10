@@ -45,6 +45,8 @@ fun ProfileRoute(
         onDismissEditProfileDialog = viewModel::onEditProfileDialogDismissed,
         onEditUsernameChanged = viewModel::onEditUsernameChanged,
         onEditProfileImageClick = viewModel::onEditProfileImageClicked,
+        onEditProfileImageSelected = viewModel::onEditProfileImageSelected,
+        onEditProfileImageCropChanged = viewModel::onEditProfileImageCropChanged,
         onSaveProfileChanges = viewModel::onSaveProfileChanges
     )
 }

@@ -30,6 +30,7 @@ import com.mentormindapp.mentormind.ui.components.profile.ProfilePostSummaryCard
 import com.mentormindapp.mentormind.ui.components.profile.ProfileRoleHighlightsCard
 import com.mentormindapp.mentormind.ui.components.profile.ProfileStatsCard
 import com.mentormindapp.mentormind.ui.components.topBar.AppTopBar
+import com.mentormindapp.mentormind.ui.components.imageCrop.ImageCropUiModel
 import com.mentormindapp.mentormind.ui.screens.profile.enums.ProfileErrorType
 import com.mentormindapp.mentormind.ui.screens.profile.seeders.ProfileSeeders
 import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
@@ -50,12 +51,15 @@ fun ProfileScreen(
     onDismissEditProfileDialog: () -> Unit = {},
     onEditUsernameChanged: (String) -> Unit = {},
     onEditProfileImageClick: () -> Unit = {},
+    onEditProfileImageSelected: (String) -> Unit = {},
+    onEditProfileImageCropChanged: (ImageCropUiModel) -> Unit = {},
     onSaveProfileChanges: () -> Unit = {}
 ) {
     val profile = uiState.profile
     val errorType = uiState.errorType
     val hasEditChanges = uiState.editUsername.trim() != uiState.originalEditUsername.trim() ||
-        uiState.editProfileImageUrl.trim() != uiState.originalEditProfileImageUrl.trim()
+        uiState.editProfileImageUrl.trim() != uiState.originalEditProfileImageUrl.trim() ||
+        uiState.editProfileImageCrop != uiState.originalEditProfileImageCrop
 
     Scaffold(
         topBar = {
@@ -97,10 +101,13 @@ fun ProfileScreen(
                 ProfileEditDialog(
                     username = uiState.editUsername,
                     profileImageUrl = uiState.editProfileImageUrl,
+                    profileImageCrop = uiState.editProfileImageCrop,
                     usernameError = uiState.editUsernameError,
                     hasChanges = hasEditChanges,
                     onUsernameChanged = onEditUsernameChanged,
                     onProfileImageClick = onEditProfileImageClick,
+                    onProfileImageSelected = onEditProfileImageSelected,
+                    onProfileImageCropChanged = onEditProfileImageCropChanged,
                     onDismissRequest = onDismissEditProfileDialog,
                     onSaveClick = onSaveProfileChanges
                 )

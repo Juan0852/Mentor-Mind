@@ -1,5 +1,7 @@
 package com.mentormindapp.mentormind.ui.screens.publish
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -18,6 +24,8 @@ import com.mentormindapp.mentormind.ui.components.bottomBar.BottomNavFourActions
 import com.mentormindapp.mentormind.ui.components.bottomBar.CutoutButton
 import com.mentormindapp.mentormind.ui.components.buttons.MMButtonType
 import com.mentormindapp.mentormind.ui.components.buttons.MentorMindButton
+import com.mentormindapp.mentormind.ui.components.imageCrop.ImageCropDialog
+import com.mentormindapp.mentormind.ui.components.imageCrop.ImageCropUiModel
 import com.mentormindapp.mentormind.ui.components.publish.PublishCategorySelector
 import com.mentormindapp.mentormind.ui.components.publish.PublishDescriptionInput
 import com.mentormindapp.mentormind.ui.components.publish.PublishImagePickerBox
@@ -43,7 +51,8 @@ fun PublishScreen(
     onTitleChanged: (String) -> Unit,
     onCategoryExpandedChange: (Boolean) -> Unit,
     onCategorySelected: (PublishCategory) -> Unit,
-    onImagePickerClick: () -> Unit,
+    onImageSelected: (String) -> Unit,
+    onImageCropChanged: (ImageCropUiModel) -> Unit,
     onPriceChanged: (String) -> Unit,
     onDescriptionChanged: (String) -> Unit,
     onPostTypeSelected: (PublishPostType) -> Unit,
@@ -56,10 +65,33 @@ fun PublishScreen(
 ) {
     val form = uiState.form
     val showCategorySelector = !form.isCourseAnnouncement
+    var showImageCropDialog by rememberSaveable { mutableStateOf(false) }
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            onImageSelected(uri.toString())
+            showImageCropDialog = true
+        }
+    }
 
     if (uiState.showPostTypeSelector) {
         PublishPostTypeDialog(
             onPostTypeSelected = onPostTypeSelected
+        )
+    }
+
+    if (showImageCropDialog && form.imageUrl.isNotBlank()) {
+        ImageCropDialog(
+            imageUri = form.imageUrl,
+            crop = form.imageCrop,
+            onCropChange = onImageCropChanged,
+            onDismissRequest = {
+                showImageCropDialog = false
+            },
+            onConfirmClick = {
+                showImageCropDialog = false
+            }
         )
     }
 
@@ -116,8 +148,18 @@ fun PublishScreen(
                     }
 
                     PublishImagePickerBox(
-                        hasImage = form.imageUrl.isNotBlank(),
-                        onClick = onImagePickerClick,
+                        imageUri = form.imageUrl,
+                        crop = form.imageCrop,
+                        onClick = {
+                            if (form.imageUrl.isBlank()) {
+                                imagePickerLauncher.launch("image/*")
+                            } else {
+                                showImageCropDialog = true
+                            }
+                        },
+                        onChangeImageClick = {
+                            imagePickerLauncher.launch("image/*")
+                        },
                         modifier = Modifier.weight(1f)
                     )
 
@@ -192,7 +234,8 @@ private fun PublishScreenPreview() {
             onTitleChanged = {},
             onCategoryExpandedChange = {},
             onCategorySelected = {},
-            onImagePickerClick = {},
+            onImageSelected = {},
+            onImageCropChanged = {},
             onPriceChanged = {},
             onDescriptionChanged = {},
             onPostTypeSelected = {},
