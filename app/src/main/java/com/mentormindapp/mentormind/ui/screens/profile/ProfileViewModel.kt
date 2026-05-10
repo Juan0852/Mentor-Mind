@@ -1,6 +1,7 @@
 package com.mentormindapp.mentormind.ui.screens.profile
 
 import androidx.lifecycle.ViewModel
+import com.mentormindapp.mentormind.ui.components.imageCrop.ImageCropUiModel
 import com.mentormindapp.mentormind.ui.screens.profile.enums.ProfileErrorType
 import com.mentormindapp.mentormind.ui.screens.profile.enums.ProfileMedal
 import com.mentormindapp.mentormind.ui.screens.profile.enums.ProfileProgrammingLanguage
@@ -99,7 +100,9 @@ class ProfileViewModel : ViewModel() {
                 editProfileImageUrl = profile.imageUrl.orEmpty(),
                 editUsernameError = null,
                 originalEditUsername = profile.username,
-                originalEditProfileImageUrl = profile.imageUrl.orEmpty()
+                originalEditProfileImageUrl = profile.imageUrl.orEmpty(),
+                editProfileImageCrop = ImageCropUiModel.Default,
+                originalEditProfileImageCrop = ImageCropUiModel.Default
             )
         }
     }
@@ -112,7 +115,9 @@ class ProfileViewModel : ViewModel() {
                 editProfileImageUrl = "",
                 editUsernameError = null,
                 originalEditUsername = "",
-                originalEditProfileImageUrl = ""
+                originalEditProfileImageUrl = "",
+                editProfileImageCrop = ImageCropUiModel.Default,
+                originalEditProfileImageCrop = ImageCropUiModel.Default
             )
         }
     }
@@ -139,8 +144,24 @@ class ProfileViewModel : ViewModel() {
                     "local-profile-image://selected"
                 } else {
                     ""
-                }
+                },
+                editProfileImageCrop = ImageCropUiModel.Default
             )
+        }
+    }
+
+    fun onEditProfileImageSelected(profileImageUri: String) {
+        _uiState.update { state ->
+            state.copy(
+                editProfileImageUrl = profileImageUri,
+                editProfileImageCrop = ImageCropUiModel.Default
+            )
+        }
+    }
+
+    fun onEditProfileImageCropChanged(imageCrop: ImageCropUiModel) {
+        _uiState.update { state ->
+            state.copy(editProfileImageCrop = imageCrop)
         }
     }
 
@@ -165,7 +186,9 @@ class ProfileViewModel : ViewModel() {
                 editProfileImageUrl = "",
                 editUsernameError = null,
                 originalEditUsername = "",
-                originalEditProfileImageUrl = ""
+                originalEditProfileImageUrl = "",
+                editProfileImageCrop = ImageCropUiModel.Default,
+                originalEditProfileImageCrop = ImageCropUiModel.Default
             )
         }
     }

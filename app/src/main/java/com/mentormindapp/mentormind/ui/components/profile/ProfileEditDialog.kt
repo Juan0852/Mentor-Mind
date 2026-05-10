@@ -1,9 +1,13 @@
 package com.mentormindapp.mentormind.ui.components.profile
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -12,14 +16,21 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.window.Dialog
 import com.mentormindapp.mentormind.ui.components.buttons.MMButtonType
 import com.mentormindapp.mentormind.ui.components.buttons.MentorMindButton
+import com.mentormindapp.mentormind.ui.components.imageCrop.CroppedImagePreview
+import com.mentormindapp.mentormind.ui.components.imageCrop.ImageCropDialog
+import com.mentormindapp.mentormind.ui.components.imageCrop.ImageCropUiModel
 import com.mentormindapp.mentormind.ui.components.textFields.MentorMindTextField
-import com.mentormindapp.mentormind.ui.components.uploadAttachmentBox.UploadAttachmentBox
 import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
 import com.mentormindapp.mentormind.ui.theme.NeutralWhite
 import com.mentormindapp.mentormind.ui.theme.Spacing
@@ -28,13 +39,40 @@ import com.mentormindapp.mentormind.ui.theme.Spacing
 fun ProfileEditDialog(
     username: String,
     profileImageUrl: String,
+    profileImageCrop: ImageCropUiModel,
     usernameError: String?,
     hasChanges: Boolean,
     onUsernameChanged: (String) -> Unit,
     onProfileImageClick: () -> Unit,
+    onProfileImageSelected: (String) -> Unit,
+    onProfileImageCropChanged: (ImageCropUiModel) -> Unit,
     onDismissRequest: () -> Unit,
     onSaveClick: () -> Unit
 ) {
+    var showImageCropDialog by rememberSaveable { mutableStateOf(false) }
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            onProfileImageSelected(uri.toString())
+            showImageCropDialog = true
+        }
+    }
+
+    if (showImageCropDialog && profileImageUrl.isNotBlank()) {
+        ImageCropDialog(
+            imageUri = profileImageUrl,
+            crop = profileImageCrop,
+            onCropChange = onProfileImageCropChanged,
+            onDismissRequest = {
+                showImageCropDialog = false
+            },
+            onConfirmClick = {
+                showImageCropDialog = false
+            }
+        )
+    }
+
     Dialog(onDismissRequest = onDismissRequest) {
         Card(
             shape = MaterialTheme.shapes.large,
@@ -69,11 +107,42 @@ fun ProfileEditDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
-                    UploadAttachmentBox(
-                        hasFile = profileImageUrl.isNotBlank(),
+                    if (profileImageUrl.isNotBlank()) {
+                        CroppedImagePreview(
+                            imageUri = profileImageUrl,
+                            crop = profileImageCrop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .aspectRatio(1f)
+                                .clip(MaterialTheme.shapes.medium)
+                                .clickable {
+                                    showImageCropDialog = true
+                                },
+                            contentDescription = "Vista previa de imagen de perfil"
+                        )
+                    }
+
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                        onClick = onProfileImageClick
-                    )
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.S)
+                    ) {
+                        MentorMindButton(
+                            text = if (profileImageUrl.isBlank()) "Elegir imagen" else "Cambiar",
+                            type = MMButtonType.Secondary,
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                imagePickerLauncher.launch("image/*")
+                            }
+                        )
+
+                        MentorMindButton(
+                            text = "Quitar",
+                            type = MMButtonType.Tertiary,
+                            modifier = Modifier.weight(1f),
+                            enabled = profileImageUrl.isNotBlank(),
+                            onClick = onProfileImageClick
+                        )
+                    }
                 }
 
                 if (!hasChanges) {
@@ -126,10 +195,13 @@ private fun ProfileEditDialogPreview() {
         ProfileEditDialog(
             username = "CuentaEjemplo",
             profileImageUrl = "https://example.com/avatar.png",
+            profileImageCrop = ImageCropUiModel.Default,
             usernameError = null,
             hasChanges = false,
             onUsernameChanged = {},
             onProfileImageClick = {},
+            onProfileImageSelected = {},
+            onProfileImageCropChanged = {},
             onDismissRequest = {},
             onSaveClick = {}
         )
@@ -143,10 +215,13 @@ private fun ProfileEditDialogErrorPreview() {
         ProfileEditDialog(
             username = "JuanitoActualizado",
             profileImageUrl = "https://example.com/avatar.png",
+            profileImageCrop = ImageCropUiModel.Default,
             usernameError = "Este username ya está en uso",
             hasChanges = true,
             onUsernameChanged = {},
             onProfileImageClick = {},
+            onProfileImageSelected = {},
+            onProfileImageCropChanged = {},
             onDismissRequest = {},
             onSaveClick = {}
         )
@@ -160,10 +235,13 @@ private fun ProfileEditDialogNoChangesPreview() {
         ProfileEditDialog(
             username = "CuentaEjemplo",
             profileImageUrl = "",
+            profileImageCrop = ImageCropUiModel.Default,
             usernameError = null,
             hasChanges = false,
             onUsernameChanged = {},
             onProfileImageClick = {},
+            onProfileImageSelected = {},
+            onProfileImageCropChanged = {},
             onDismissRequest = {},
             onSaveClick = {}
         )

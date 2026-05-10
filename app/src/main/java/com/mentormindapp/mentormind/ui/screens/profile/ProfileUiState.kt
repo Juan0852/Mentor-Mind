@@ -1,5 +1,6 @@
 package com.mentormindapp.mentormind.ui.screens.profile
 
+import com.mentormindapp.mentormind.ui.components.imageCrop.ImageCropUiModel
 import com.mentormindapp.mentormind.ui.screens.profile.enums.ProfileErrorType
 import com.mentormindapp.mentormind.ui.screens.profile.enums.ProfileMedal
 import com.mentormindapp.mentormind.ui.screens.profile.enums.ProfileProgrammingLanguage
@@ -15,7 +16,9 @@ data class ProfileUiState(
     val editProfileImageUrl: String = "",
     val editUsernameError: String? = null,
     val originalEditUsername: String = "",
-    val originalEditProfileImageUrl: String = ""
+    val originalEditProfileImageUrl: String = "",
+    val editProfileImageCrop: ImageCropUiModel = ImageCropUiModel.Default,
+    val originalEditProfileImageCrop: ImageCropUiModel = ImageCropUiModel.Default
 )
 
 data class ProfileUi(
