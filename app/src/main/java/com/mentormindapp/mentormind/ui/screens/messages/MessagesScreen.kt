@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
@@ -29,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,8 +44,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.mentormindapp.mentormind.ui.components.buttons.MMButtonType
-import com.mentormindapp.mentormind.ui.components.buttons.MentorMindButton
 import com.mentormindapp.mentormind.ui.components.topBar.AppTopBar
 import com.mentormindapp.mentormind.ui.screens.messages.seeders.MessagesSeeders
 import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
@@ -306,17 +306,33 @@ private fun MessageInput(
                 Text(text = "Escribe un mensaje")
             },
             maxLines = 3,
-            shape = MaterialTheme.shapes.medium
+            shape = MaterialTheme.shapes.medium,
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.18f),
+                unfocusedContainerColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f),
+                disabledContainerColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.08f),
+                focusedIndicatorColor = MaterialTheme.colorScheme.tertiary,
+                unfocusedIndicatorColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.62f)
+            )
         )
 
-        Spacer(Modifier.width(Spacing.S))
+        Spacer(Modifier.width(Spacing.XXS))
 
-        MentorMindButton(
-            text = "ENVIAR",
-            type = MMButtonType.Secondary,
+        IconButton(
             enabled = draftMessage.isNotBlank(),
             onClick = onSendClick
-        )
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.Send,
+                contentDescription = "Enviar mensaje",
+                modifier = Modifier.size(20.dp),
+                tint = if (draftMessage.isNotBlank()) {
+                    MaterialTheme.colorScheme.secondary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                }
+            )
+        }
     }
 }
 

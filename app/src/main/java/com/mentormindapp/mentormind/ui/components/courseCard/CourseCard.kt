@@ -87,6 +87,8 @@ fun CourseCard(
                     modifier = Modifier.size(24.dp)
                 )
 
+                Spacer(Modifier.width(Spacing.XS))
+
                 Image(
                     painter = painterResource(id = model.image),
                     contentDescription = "Portada de ${model.title}",
@@ -104,7 +106,7 @@ fun CourseCard(
                     Text(
                         text = model.title,
                         style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurface
                     )
 
                     Text(
