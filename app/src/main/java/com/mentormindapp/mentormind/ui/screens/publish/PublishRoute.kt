@@ -29,6 +29,10 @@ fun PublishRoute(
         onImageSelected = viewModel::onImageSelected,
         onImageCropChanged = viewModel::onImageCropChanged,
         onPriceChanged = viewModel::onPriceChanged,
+        onMaxParticipantsChanged = viewModel::onMaxParticipantsChanged,
+        onAddCourseClassClick = viewModel::onAddCourseClassClicked,
+        onRemoveCourseClassClick = viewModel::onRemoveCourseClassClicked,
+        onCourseClassChanged = viewModel::onCourseClassChanged,
         onDescriptionChanged = viewModel::onDescriptionChanged,
         onPostTypeSelected = viewModel::onPostTypeSelected,
         onPublishAction = {

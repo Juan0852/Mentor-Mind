@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -27,13 +28,15 @@ data class CourseClassUiModel(
 
 @Composable
 fun CourseClassTimeline(
-    classes: List<CourseClassUiModel>
+    classes: List<CourseClassUiModel>,
+    highlightColor: Color? = null
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         classes.forEachIndexed { index, courseClass ->
             CourseTimelineItem(
                 courseClass = courseClass,
-                hasNext = index < classes.lastIndex
+                hasNext = index < classes.lastIndex,
+                highlightColor = highlightColor
             )
         }
     }
@@ -42,9 +45,10 @@ fun CourseClassTimeline(
 @Composable
 private fun CourseTimelineItem(
     courseClass: CourseClassUiModel,
-    hasNext: Boolean
+    hasNext: Boolean,
+    highlightColor: Color?
 ) {
-    val activeColor = MaterialTheme.colorScheme.secondary
+    val activeColor = highlightColor ?: MaterialTheme.colorScheme.secondary
     val inactiveColor = MaterialTheme.colorScheme.outlineVariant
     val dotColor = if (courseClass.isReached) activeColor else inactiveColor
     val dotSize = if (courseClass.isMainClass) 14.dp else 8.dp
