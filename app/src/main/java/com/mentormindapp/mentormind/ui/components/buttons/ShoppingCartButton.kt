@@ -1,6 +1,7 @@
 package com.mentormindapp.mentormind.ui.components.buttons
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
@@ -67,18 +68,23 @@ fun ShoppingCartButton(
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .offset { IntOffset(x = 4, y = -4) }
-                    .height(18.dp)
-                    .widthIn(min = 18.dp)
+                    .offset { IntOffset(x = 3, y = -3) }
+                    .height(16.dp)
+                    .widthIn(min = 16.dp)
                     .clip(CircleShape)
-                    .background(color = MaterialTheme.colorScheme.error)
-                    .padding(horizontal = 4.dp),
+                    .background(color = MaterialTheme.colorScheme.primary)
+                    .border(
+                        width = 1.5.dp,
+                        color = MaterialTheme.colorScheme.surface,
+                        shape = CircleShape
+                    )
+                    .padding(horizontal = 3.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = if (badgeCount > 99) "99+" else badgeCount.toString(),
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                    color = MaterialTheme.colorScheme.onError,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                    color = MaterialTheme.colorScheme.onPrimary,
                     maxLines = 1
                 )
             }
