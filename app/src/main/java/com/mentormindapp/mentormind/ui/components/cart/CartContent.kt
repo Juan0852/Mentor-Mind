@@ -6,6 +6,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.mentormindapp.mentormind.ui.components.courseCard.CourseCard
@@ -22,6 +26,8 @@ fun CartContent(
     onRemoveItem: (Int) -> Unit,
     onCheckoutClick: () -> Unit
 ) {
+    var expandedItemIds by rememberSaveable { mutableStateOf(emptySet<Int>()) }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -40,6 +46,14 @@ fun CartContent(
                 model = item.toCourseCardUiModel(),
                 selected = true,
                 onClick = {},
+                isExpanded = expandedItemIds.contains(item.id),
+                onExpandClick = {
+                    expandedItemIds = if (expandedItemIds.contains(item.id)) {
+                        expandedItemIds - item.id
+                    } else {
+                        expandedItemIds + item.id
+                    }
+                },
                 onRemoveClick = { onRemoveItem(item.id) }
             )
         }
@@ -61,6 +75,8 @@ private fun CartItemUi.toCourseCardUiModel(): CourseCardUiModel {
         image = imageRes,
         title = title,
         authorName = mentorName,
+        description = description,
+        classPlan = classPlan,
         formattedPrice = formatPrice(priceCents),
         technologyText = technologyText,
         technologyIcon = technologyIconRes

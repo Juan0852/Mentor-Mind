@@ -3,6 +3,7 @@ package com.mentormindapp.mentormind.ui.components.feedPostCard
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +41,7 @@ import com.mentormindapp.mentormind.ui.theme.Spacing
 @Composable
 fun FeedPostCard(
     post: FeedPostUi,
+    onPostClick: () -> Unit = {},
     onHireClick: () -> Unit = {},
     onCommentClick: () -> Unit = {},
     onStarClick: () -> Unit = {},
@@ -108,7 +110,8 @@ fun FeedPostCard(
             }
 
             Text(
-                text = post.content,
+                text = post.content.truncateWords(maxWords = 40),
+                modifier = Modifier.clickable(onClick = onPostClick),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onBackground
             )
@@ -119,6 +122,7 @@ fun FeedPostCard(
                     .aspectRatio(6f / 5f)
                     .clip(RoundedCornerShape(12.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable(onClick = onPostClick)
             ) {
                 Image(
                     painter = painterResource(id = post.imageRes),
@@ -160,6 +164,16 @@ fun FeedPostCard(
                 }
             }
         }
+    }
+}
+
+private fun String.truncateWords(maxWords: Int): String {
+    val words = trim().split(Regex("\\s+")).filter { word -> word.isNotBlank() }
+
+    return if (words.size <= maxWords) {
+        this
+    } else {
+        words.take(maxWords).joinToString(separator = " ") + "..."
     }
 }
 

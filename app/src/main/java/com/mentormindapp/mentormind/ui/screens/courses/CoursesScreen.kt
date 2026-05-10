@@ -17,7 +17,7 @@ import com.mentormindapp.mentormind.ui.components.bottomBar.BottomNavFourActions
 import com.mentormindapp.mentormind.ui.components.bottomBar.CutoutButton
 import com.mentormindapp.mentormind.ui.components.courseCatalogCard.CourseCatalogCard
 import com.mentormindapp.mentormind.ui.components.courseCatalogCard.CourseCatalogCardUiModel
-import com.mentormindapp.mentormind.ui.components.courseCatalogCard.CourseClassUiModel
+import com.mentormindapp.mentormind.ui.components.courseTimeline.CourseClassUiModel
 import com.mentormindapp.mentormind.ui.components.topBar.AppTopBar
 import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
 import com.mentormindapp.mentormind.ui.theme.Spacing
@@ -27,6 +27,7 @@ fun CoursesScreen(
     uiState: CoursesUiState,
     onCourseExpandClick: (String) -> Unit = {},
     onCartClick: () -> Unit = {},
+    onMessagesClick: (String) -> Unit = {},
     onCoursesClick: () -> Unit = {},
     onHomeClick: () -> Unit = {},
     onCreatePostClick: () -> Unit = {},
@@ -64,7 +65,8 @@ fun CoursesScreen(
                     CourseCatalogCard(
                         model = course,
                         isExpanded = uiState.expandedCourseIds.contains(course.id),
-                        onExpandClick = { onCourseExpandClick(course.id) }
+                        onExpandClick = { onCourseExpandClick(course.id) },
+                        onMessagesClick = { onMessagesClick(course.id) }
                     )
                 }
             }

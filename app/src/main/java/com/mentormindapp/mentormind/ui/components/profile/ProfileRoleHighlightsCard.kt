@@ -22,7 +22,7 @@ fun ProfileRoleHighlightsCard(profile: ProfileUi) {
         listOf(
             "Cursos publicados" to profile.coursesPublished.toString(),
             "Reputación" to "${profile.points} pts",
-            "Course posts" to profile.posts.count { post -> post.type == "COURSE_ANNOUNCEMENT" }.toString()
+            "Anuncios de curso" to profile.posts.count { post -> post.type == "COURSE_ANNOUNCEMENT" }.toString()
         )
     } else {
         listOf(

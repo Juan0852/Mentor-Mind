@@ -20,7 +20,7 @@ object PublishSeeders {
     val courseAnnouncement = PublishUiState(
         form = PublishFormState(
             title = "Mentoría de APIs con Spring Boot",
-            category = PublishCategory.COURSE,
+            category = null,
             imageUrl = "local-preview://selected-image",
             price = "49.99",
             description = "Mira el nuevo curso que pensé para aprender un poco de Data Science. Está dividido en 4 etapas y empieza desde lo más básico...",

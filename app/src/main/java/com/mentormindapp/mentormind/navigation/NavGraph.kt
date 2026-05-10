@@ -1,15 +1,18 @@
 package com.mentormindapp.mentormind.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.navigation.NavType
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.mentormindapp.mentormind.ui.screens.auth.login.LoginRoute
 import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.register.RegisterRoute
 import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.registerRole.RegisterRoleRoute
 import com.mentormindapp.mentormind.ui.screens.cart.CartRoute
 import com.mentormindapp.mentormind.ui.screens.courses.CoursesRoute
 import com.mentormindapp.mentormind.ui.screens.feed.FeedRoute
+import com.mentormindapp.mentormind.ui.screens.messages.MessagesRoute
 import com.mentormindapp.mentormind.ui.screens.onboarding.OnboardingScreen
 import com.mentormindapp.mentormind.ui.screens.profile.ProfileRoute
 import com.mentormindapp.mentormind.ui.screens.publish.PublishRoute
@@ -123,7 +126,7 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.PUBLISH) {
-            // TODO(unfinished): Conectar creación de publicaciones con POST /posts.
+            // TODO(unfinished): Conectar comunidad con POST /posts y cursos con POST /courses.
             PublishRoute(
                 onBackClick = {
                     navController.popBackStack()
@@ -165,8 +168,30 @@ fun AppNavGraph(
                 onCreatePostClick = {
                     navController.navigate(NavRoutes.PUBLISH)
                 },
+                onMessagesClick = { courseId ->
+                    navController.navigate(NavRoutes.messages(courseId))
+                },
                 onProfileClick = {
                     navController.navigate(NavRoutes.PROFILE)
+                }
+            )
+        }
+
+        composable(
+            route = NavRoutes.MESSAGES,
+            arguments = listOf(
+                navArgument(NavRoutes.COURSE_ID_ARG) {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+            val courseId = backStackEntry.arguments?.getString(NavRoutes.COURSE_ID_ARG).orEmpty()
+
+            // TODO(unfinished): Conectar sala real del curso con endpoints de mensajes.
+            MessagesRoute(
+                courseId = courseId,
+                onBackClick = {
+                    navController.popBackStack()
                 }
             )
         }

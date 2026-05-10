@@ -20,7 +20,10 @@ data class PublishFormState(
 
     val isValid: Boolean
         get() = title.isNotBlank() &&
-            category != null &&
+            (!isCommunityPost || category != null) &&
             description.isNotBlank() &&
             (!isCourseAnnouncement || price.isNotBlank())
+
+    private val isCommunityPost: Boolean
+        get() = postType == PublishPostType.COMMUNITY_POST
 }

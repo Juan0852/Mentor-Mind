@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
@@ -34,6 +32,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mentormindapp.mentormind.R
+import com.mentormindapp.mentormind.ui.components.buttons.MMButtonType
+import com.mentormindapp.mentormind.ui.components.buttons.MentorMindButton
+import com.mentormindapp.mentormind.ui.components.courseTimeline.CourseClassTimeline
+import com.mentormindapp.mentormind.ui.components.courseTimeline.CourseClassUiModel
 import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
 import com.mentormindapp.mentormind.ui.theme.Spacing
 
@@ -41,7 +43,8 @@ import com.mentormindapp.mentormind.ui.theme.Spacing
 fun CourseCatalogCard(
     model: CourseCatalogCardUiModel,
     isExpanded: Boolean,
-    onExpandClick: () -> Unit
+    onExpandClick: () -> Unit,
+    onMessagesClick: () -> Unit
 ) {
     Card(
         modifier = Modifier
@@ -140,6 +143,13 @@ fun CourseCatalogCard(
                     )
 
                     CourseClassTimeline(classes = model.classPlan)
+
+                    MentorMindButton(
+                        text = "UNIRME A LA SALA",
+                        type = MMButtonType.Secondary,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = onMessagesClick
+                    )
                 }
             }
         }
@@ -172,76 +182,6 @@ private fun NextClassBadge(
     }
 }
 
-@Composable
-private fun CourseClassTimeline(classes: List<CourseClassUiModel>) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        classes.forEachIndexed { index, courseClass ->
-            CourseTimelineItem(
-                courseClass = courseClass,
-                hasNext = index < classes.lastIndex
-            )
-        }
-    }
-}
-
-@Composable
-private fun CourseTimelineItem(
-    courseClass: CourseClassUiModel,
-    hasNext: Boolean
-) {
-    val activeColor = MaterialTheme.colorScheme.secondary
-    val inactiveColor = MaterialTheme.colorScheme.outlineVariant
-    val dotColor = if (courseClass.isReached) activeColor else inactiveColor
-    val dotSize = if (courseClass.isMainClass) 14.dp else 8.dp
-    val lineHeight = if (courseClass.isMainClass) 30.dp else 22.dp
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top
-    ) {
-        Column(
-            modifier = Modifier.width(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(dotSize)
-                    .clip(CircleShape)
-                    .background(dotColor)
-            )
-
-            if (hasNext) {
-                Box(
-                    modifier = Modifier
-                        .width(2.dp)
-                        .height(lineHeight)
-                        .background(dotColor)
-                )
-            }
-        }
-
-        Spacer(Modifier.width(8.dp))
-
-        Text(
-            text = courseClass.title,
-            style = if (courseClass.isMainClass) {
-                MaterialTheme.typography.bodyMedium
-            } else {
-                MaterialTheme.typography.bodySmall
-            },
-            color = if (courseClass.isMainClass) {
-                MaterialTheme.colorScheme.onSurface
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-            fontWeight = if (courseClass.isMainClass) FontWeight.SemiBold else FontWeight.Normal
-        )
-    }
-}
-
 @Preview(showBackground = true)
 @Composable
 private fun CourseCatalogCardPreview() {
@@ -267,7 +207,8 @@ private fun CourseCatalogCardPreview() {
                 technologyIcon = R.drawable.badge_language_java
             ),
             isExpanded = true,
-            onExpandClick = {}
+            onExpandClick = {},
+            onMessagesClick = {}
         )
     }
 }

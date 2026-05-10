@@ -11,6 +11,7 @@ fun CoursesRoute(
     onCoursesClick: () -> Unit = {},
     onHomeClick: () -> Unit = {},
     onCreatePostClick: () -> Unit = {},
+    onMessagesClick: (String) -> Unit = {},
     onNotificationsClick: () -> Unit = {},
     onProfileClick: () -> Unit = {}
 ) {
@@ -21,6 +22,7 @@ fun CoursesRoute(
         uiState = uiState,
         onCourseExpandClick = viewModel::onCourseExpandClicked,
         onCartClick = onCartClick,
+        onMessagesClick = onMessagesClick,
         onCoursesClick = {
             viewModel.onCoursesClicked()
             onCoursesClick()

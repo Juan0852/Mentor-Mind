@@ -51,7 +51,7 @@ data class ProfileUi(
 data class ProfilePostUi(
     val title: String,
     val type: String,
-    val category: String,
+    val category: String?,
     val starsCount: Int
 )
 

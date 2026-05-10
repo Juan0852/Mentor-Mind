@@ -1,6 +1,7 @@
 package com.mentormindapp.mentormind.ui.components.courseCatalogCard
 
 import androidx.annotation.DrawableRes
+import com.mentormindapp.mentormind.ui.components.courseTimeline.CourseClassUiModel
 
 data class CourseCatalogCardUiModel(
     val id: String,
@@ -14,10 +15,4 @@ data class CourseCatalogCardUiModel(
     val classPlan: List<CourseClassUiModel>,
     val technologyText: String,
     @param:DrawableRes val technologyIcon: Int
-)
-
-data class CourseClassUiModel(
-    val title: String,
-    val isMainClass: Boolean = true,
-    val isReached: Boolean = false
 )
