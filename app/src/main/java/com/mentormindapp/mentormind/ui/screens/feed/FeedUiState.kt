@@ -11,6 +11,7 @@ data class FeedUiState(
     val cartItemsCount: Int = 0,
     val starredPostIndexes: Set<Int> = emptySet(),
     val starCountByPostIndex: Map<Int, Int> = emptyMap(),
+    val reportedPostIndexes: Set<Int> = emptySet(),
     val isContractClicked: Boolean = false,
     val isMessageClicked: Boolean = false,
     val isStarClicked: Boolean = false,

@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mentormindapp.mentormind.R
@@ -46,7 +47,8 @@ fun FeedPostCard(
     onCommentClick: () -> Unit = {},
     onStarClick: () -> Unit = {},
     onReportClick: () -> Unit = {},
-    isStarClicked: Boolean = false
+    isStarClicked: Boolean = false,
+    isReported: Boolean = false
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -105,15 +107,24 @@ fun FeedPostCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
-                    ReportPostButton(onClick = onReportClick)
+                    ReportPostButton(
+                        isReported = isReported,
+                        onClick = onReportClick
+                    )
                 }
             }
 
+            if (!post.isCourseAnnouncement && post.categoryLabel != null) {
+                FeedPostCategoryChip(label = post.categoryLabel)
+            }
+
             Text(
-                text = post.content.truncateWords(maxWords = 40),
+                text = post.content,
                 modifier = Modifier.clickable(onClick = onPostClick),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onBackground
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
 
             Box(
@@ -167,13 +178,19 @@ fun FeedPostCard(
     }
 }
 
-private fun String.truncateWords(maxWords: Int): String {
-    val words = trim().split(Regex("\\s+")).filter { word -> word.isNotBlank() }
-
-    return if (words.size <= maxWords) {
-        this
-    } else {
-        words.take(maxWords).joinToString(separator = " ") + "..."
+@Composable
+private fun FeedPostCategoryChip(label: String) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.18f))
+            .padding(horizontal = Spacing.S, vertical = Spacing.XXS)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.tertiary
+        )
     }
 }
 
@@ -189,6 +206,7 @@ private fun FeedPostCardPreview() {
                 content = "Nuevo reto de Kotlin publicado para esta semana. ¿Te animas?",
                 imageRes = R.drawable.image_product,
                 avatarRes = R.drawable.ic_profile,
+                categoryLabel = null,
                 commentsCount = 18,
                 starsCount = 42,
                 isCourseAnnouncement = true

@@ -124,12 +124,13 @@ class FeedViewModel : ViewModel() {
         }
     }
 
-    fun isPostStarred(cardIndex: Int): Boolean {
-        return _uiState.value.starredPostIndexes.contains(cardIndex)
-    }
-
-    fun getVisibleStarCount(cardIndex: Int, baseStarsCount: Int): Int {
-        return _uiState.value.starCountByPostIndex[cardIndex] ?: baseStarsCount
+    fun onReportClicked(cardIndex: Int) {
+        _uiState.update { state ->
+            state.copy(
+                reportedPostIndexes = state.reportedPostIndexes + cardIndex,
+                isCardButtonClicked = true
+            )
+        }
     }
 
     fun onHomeClicked() {
