@@ -8,7 +8,5 @@ enum class PublishCategory(
     ACHIEVEMENT("ACHIEVEMENT", "Logro"),
     QUESTION("QUESTION", "Pregunta"),
     PROJECT("PROJECT", "Proyecto"),
-    RESOURCE("RESOURCE", "Recurso"),
-    COURSE("COURSE", "Curso"),
-    ANNOUNCEMENT("ANNOUNCEMENT", "Anuncio")
+    RESOURCE("RESOURCE", "Recurso")
 }

@@ -55,6 +55,7 @@ fun PublishScreen(
     onProfileClick: () -> Unit = {}
 ) {
     val form = uiState.form
+    val showCategorySelector = !form.isCourseAnnouncement
 
     if (uiState.showPostTypeSelector) {
         PublishPostTypeDialog(
@@ -101,16 +102,18 @@ fun PublishScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    PublishCategorySelector(
-                        categories = PublishCategory.entries,
-                        selectedCategory = form.category,
-                        expanded = uiState.isCategoryExpanded,
-                        onExpandedChange = onCategoryExpandedChange,
-                        onCategorySelected = onCategorySelected,
-                        modifier = Modifier.weight(1f)
-                    )
+                    if (showCategorySelector) {
+                        PublishCategorySelector(
+                            categories = PublishCategory.entries,
+                            selectedCategory = form.category,
+                            expanded = uiState.isCategoryExpanded,
+                            onExpandedChange = onCategoryExpandedChange,
+                            onCategorySelected = onCategorySelected,
+                            modifier = Modifier.weight(1f)
+                        )
 
-                    HorizontalSpacerS()
+                        HorizontalSpacerS()
+                    }
 
                     PublishImagePickerBox(
                         hasImage = form.imageUrl.isNotBlank(),

@@ -30,12 +30,12 @@ class ProfileViewModel : ViewModel() {
                     ProfilePostUi(
                         title = "Curso de APIs con Spring Security",
                         type = "COURSE_ANNOUNCEMENT",
-                        category = "COURSE",
+                        category = null,
                         starsCount = 42
                     ),
                     ProfilePostUi(
                         title = "Mi primer flujo MVVM completo",
-                        type = "PROJECT",
+                        type = "COMMUNITY_POST",
                         category = "PROJECT",
                         starsCount = 18
                     )

@@ -19,6 +19,11 @@ class PublishViewModel : ViewModel() {
                 showPostTypeSelector = false,
                 form = state.form.copy(
                     postType = postType,
+                    category = if (postType == PublishPostType.COURSE_ANNOUNCEMENT) {
+                        null
+                    } else {
+                        state.form.category
+                    },
                     price = if (postType == PublishPostType.COURSE_ANNOUNCEMENT) {
                         state.form.price
                     } else {

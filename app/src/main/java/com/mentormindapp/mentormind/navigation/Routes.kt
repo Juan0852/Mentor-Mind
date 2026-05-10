@@ -9,6 +9,10 @@ object NavRoutes {
     const val FEED = "feed"
     const val PUBLISH = "publish"
     const val COURSES = "courses"
+    const val COURSE_ID_ARG = "courseId"
+    const val MESSAGES = "messages/{$COURSE_ID_ARG}"
     const val CART = "cart"
     const val PROFILE = "profile"
+
+    fun messages(courseId: String) = "messages/$courseId"
 }

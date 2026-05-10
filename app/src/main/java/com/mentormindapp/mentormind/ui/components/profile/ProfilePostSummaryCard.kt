@@ -31,7 +31,11 @@ fun ProfilePostSummaryCard(post: ProfilePostUi) {
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = "${post.category} · ${post.type} · ${post.starsCount} stars",
+                text = listOfNotNull(
+                    post.category,
+                    post.type,
+                    "${post.starsCount} stars"
+                ).joinToString(separator = " · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

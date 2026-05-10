@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Scaffold
@@ -19,6 +20,7 @@ import com.mentormindapp.mentormind.ui.components.bottomBar.CutoutButton
 import com.mentormindapp.mentormind.ui.components.feedFilter.FeedFilter
 import com.mentormindapp.mentormind.ui.components.feedFilter.FeedFilterTabs
 import com.mentormindapp.mentormind.ui.components.feedPostCard.FeedPostCard
+import com.mentormindapp.mentormind.ui.components.feedPostCard.FeedPostLightbox
 import com.mentormindapp.mentormind.ui.components.feedPostCard.FeedPostUi
 import com.mentormindapp.mentormind.ui.screens.feed.seeders.FeedSeeders
 import com.mentormindapp.mentormind.ui.components.topBar.AppTopBar
@@ -36,14 +38,20 @@ fun FeedScreen(
     onCreatePostClick: () -> Unit = {},
     onNotificationsClick: () -> Unit = {},
     onProfileClick: () -> Unit = {},
+    onPostClick: (Int) -> Unit = {},
+    onPostLightboxDismiss: () -> Unit = {},
     onHireClick: (Int) -> Unit = {},
     onCommentClick: (Int) -> Unit = {},
+    onCommentSubmit: (Int, String) -> Unit = { _, _ -> },
     onStarClick: (Int, Int) -> Unit = { _, _ -> },
     onReportClick: (Int) -> Unit = {},
     isPostStarred: (Int) -> Boolean = { false },
     getVisibleStarCount: (Int, Int) -> Int = { _, baseStarsCount -> baseStarsCount }
 ) {
     val filters = FeedFilter.entries.toList()
+    val selectedPostIndex = uiState.selectedPostIndex
+    val selectedPost = selectedPostIndex?.let { index -> posts.getOrNull(index) }
+    val backgroundBlur = if (selectedPost != null) 10.dp else 0.dp
 
     Scaffold(
         topBar = {
@@ -62,75 +70,98 @@ fun FeedScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                FeedFilterTabs(
-                    filters = filters,
-                    selectedFilter = uiState.selectedFilter,
-                    onFilterSelected = onFilterSelected
-                )
-
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.S),
-                    contentPadding = PaddingValues(
-                        start = Spacing.M,
-                        end = Spacing.M,
-                        top = Spacing.M,
-                        bottom = 116.dp
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .blur(backgroundBlur)
+            ) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    FeedFilterTabs(
+                        filters = filters,
+                        selectedFilter = uiState.selectedFilter,
+                        onFilterSelected = onFilterSelected
                     )
-                ) {
-                    itemsIndexed(posts) { index, post ->
-                        val visibleStarCount = getVisibleStarCount(index, post.starsCount)
-                        FeedPostCard(
-                            post = post.copy(starsCount = visibleStarCount),
-                            onHireClick = {
-                                onHireClick(index)
-                            },
-                            onCommentClick = {
-                                onCommentClick(index)
-                            },
-                            onStarClick = {
-                                onStarClick(index, post.starsCount)
-                            },
-                            onReportClick = {
-                                onReportClick(index)
-                            },
-                            isStarClicked = isPostStarred(index)
+
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.S),
+                        contentPadding = PaddingValues(
+                            start = Spacing.M,
+                            end = Spacing.M,
+                            top = Spacing.M,
+                            bottom = 116.dp
                         )
+                    ) {
+                        itemsIndexed(posts) { index, post ->
+                            val visibleStarCount = getVisibleStarCount(index, post.starsCount)
+                            FeedPostCard(
+                                post = post.copy(starsCount = visibleStarCount),
+                                onPostClick = {
+                                    onPostClick(index)
+                                },
+                                onHireClick = {
+                                    onHireClick(index)
+                                },
+                                onCommentClick = {
+                                    onCommentClick(index)
+                                },
+                                onStarClick = {
+                                    onStarClick(index, post.starsCount)
+                                },
+                                onReportClick = {
+                                    onReportClick(index)
+                                },
+                                isStarClicked = isPostStarred(index)
+                            )
+                        }
                     }
                 }
+
+                BottomNavFourActionsPanel(
+                    isFabSelected = uiState.isCreateNewPostClicked,
+                    onFabClick = {
+                        onCreatePostClick()
+                    },
+                    leftContent = {
+                        CutoutButton(
+                            iconRes = R.drawable.ic_home,
+                            isSelected = uiState.isHomeClicked,
+                            onClick = onHomeClick
+                        )
+                        CutoutButton(
+                            iconRes = R.drawable.ic_book,
+                            isSelected = uiState.isCoursesClicked,
+                            onClick = onCoursesClick
+                        )
+                    },
+                    rightContent = {
+                        CutoutButton(
+                            iconRes = R.drawable.ic_notification,
+                            isSelected = uiState.isNotificationsClicked,
+                            onClick = onNotificationsClick
+                        )
+                        CutoutButton(
+                            iconRes = R.drawable.ic_profile,
+                            isSelected = uiState.isProfileClicked,
+                            onClick = onProfileClick
+                        )
+                    }
+                )
             }
 
-            BottomNavFourActionsPanel(
-                isFabSelected = uiState.isCreateNewPostClicked,
-                onFabClick = {
-                    onCreatePostClick()
-                },
-                leftContent = {
-                    CutoutButton(
-                        iconRes = R.drawable.ic_home,
-                        isSelected = uiState.isHomeClicked,
-                        onClick = onHomeClick
-                    )
-                    CutoutButton(
-                        iconRes = R.drawable.ic_book,
-                        isSelected = uiState.isCoursesClicked,
-                        onClick = onCoursesClick
-                    )
-                },
-                rightContent = {
-                    CutoutButton(
-                        iconRes = R.drawable.ic_notification,
-                        isSelected = uiState.isNotificationsClicked,
-                        onClick = onNotificationsClick
-                    )
-                    CutoutButton(
-                        iconRes = R.drawable.ic_profile,
-                        isSelected = uiState.isProfileClicked,
-                        onClick = onProfileClick
-                    )
-                }
-            )
+            if (selectedPost != null) {
+                FeedPostLightbox(
+                    post = selectedPost,
+                    onDismissRequest = onPostLightboxDismiss,
+                    openAtComments = uiState.openSelectedPostAtComments,
+                    onHireClick = {
+                        onHireClick(selectedPostIndex)
+                    },
+                    onCommentSubmit = { comment ->
+                        onCommentSubmit(selectedPostIndex, comment)
+                    }
+                )
+            }
         }
     }
 }
@@ -156,6 +187,33 @@ private fun FeedScreenCommunityPostsPreview() {
             posts = FeedSeeders.samplePosts.map { post ->
                 post.copy(isCourseAnnouncement = false)
             },
+            onFilterSelected = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun FeedScreenLightboxPreview() {
+    MentorMindTheme {
+        FeedScreen(
+            uiState = FeedUiState(selectedPostIndex = 0),
+            posts = FeedSeeders.samplePosts,
+            onFilterSelected = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun FeedScreenLightboxCommentsPreview() {
+    MentorMindTheme {
+        FeedScreen(
+            uiState = FeedUiState(
+                selectedPostIndex = 0,
+                openSelectedPostAtComments = true
+            ),
+            posts = FeedSeeders.samplePosts,
             onFilterSelected = {}
         )
     }

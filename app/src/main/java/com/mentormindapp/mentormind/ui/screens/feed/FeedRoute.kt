@@ -25,6 +25,8 @@ fun FeedRoute(
         uiState = uiState,
         posts = uiState.posts,
         onFilterSelected = viewModel::onFilterSelected,
+        onPostClick = viewModel::onPostClicked,
+        onPostLightboxDismiss = viewModel::onPostLightboxDismissed,
         onCartClick = onCartClick,
         onCoursesClick = {
             viewModel.onCoursesClicked()
@@ -54,6 +56,7 @@ fun FeedRoute(
             viewModel.onMessageClicked(index)
             onCommentClick(index)
         },
+        onCommentSubmit = viewModel::onCommentSubmitted,
         onStarClick = { index, baseStarsCount ->
             viewModel.onStarClicked(index, baseStarsCount)
             onStarClick(index)

@@ -2,7 +2,7 @@ package com.mentormindapp.mentormind.ui.screens.courses.seeders
 
 import com.mentormindapp.mentormind.R
 import com.mentormindapp.mentormind.ui.components.courseCatalogCard.CourseCatalogCardUiModel
-import com.mentormindapp.mentormind.ui.components.courseCatalogCard.CourseClassUiModel
+import com.mentormindapp.mentormind.ui.components.courseTimeline.CourseClassUiModel
 
 object CoursesSeeders {
     fun sampleCourses() = listOf(

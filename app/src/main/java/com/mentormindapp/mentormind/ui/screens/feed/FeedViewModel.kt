@@ -3,8 +3,8 @@ package com.mentormindapp.mentormind.ui.screens.feed
 import androidx.lifecycle.ViewModel
 import com.mentormindapp.mentormind.R
 import com.mentormindapp.mentormind.ui.components.feedFilter.FeedFilter
-import com.mentormindapp.mentormind.ui.components.feedPostCard.FeedAuthorRole
-import com.mentormindapp.mentormind.ui.components.feedPostCard.FeedPostUi
+import com.mentormindapp.mentormind.ui.components.feedPostCard.FeedPostCommentUi
+import com.mentormindapp.mentormind.ui.screens.feed.seeders.FeedSeeders
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -40,8 +40,58 @@ class FeedViewModel : ViewModel() {
     fun onMessageClicked(cardIndex: Int) {
         _uiState.update { state ->
             state.copy(
+                selectedPostIndex = cardIndex,
+                openSelectedPostAtComments = true,
                 isMessageClicked = true,
                 isCardButtonClicked = true
+            )
+        }
+    }
+
+    fun onPostClicked(cardIndex: Int) {
+        _uiState.update { state ->
+            state.copy(
+                selectedPostIndex = cardIndex,
+                openSelectedPostAtComments = false
+            )
+        }
+    }
+
+    fun onPostLightboxDismissed() {
+        _uiState.update { state ->
+            state.copy(
+                selectedPostIndex = null,
+                openSelectedPostAtComments = false
+            )
+        }
+    }
+
+    fun onCommentSubmitted(cardIndex: Int, body: String) {
+        val cleanBody = body.trim()
+
+        if (cleanBody.isBlank()) return
+
+        _uiState.update { state ->
+            val updatedPosts = state.posts.mapIndexed { index, post ->
+                if (index != cardIndex) {
+                    post
+                } else {
+                    post.copy(
+                        commentsCount = post.commentsCount + 1,
+                        detailComments = post.detailComments + FeedPostCommentUi(
+                            authorName = "Tú",
+                            timeAgo = "Ahora",
+                            body = cleanBody,
+                            avatarRes = R.drawable.ic_profile
+                        )
+                    )
+                }
+            }
+
+            state.copy(
+                posts = updatedPosts,
+                selectedPostIndex = cardIndex,
+                openSelectedPostAtComments = true
             )
         }
     }
@@ -143,38 +193,4 @@ class FeedViewModel : ViewModel() {
     }
 }
 
-private val mockPosts = listOf(
-    FeedPostUi(
-        author = "MentorMind Team",
-        role = FeedAuthorRole.TEACHER,
-        timeAgo = "Hace 5 min",
-        content = "Nuevo reto de Kotlin publicado para esta semana. ¿Te animas?",
-        imageRes = R.drawable.image_feed_kotlin_challenge_seeder,
-        avatarRes = R.drawable.ic_profile,
-        commentsCount = 18,
-        starsCount = 42,
-        isCourseAnnouncement = true
-    ),
-    FeedPostUi(
-        author = "Ana García",
-        role = FeedAuthorRole.STUDENT,
-        timeAgo = "Hace 22 min",
-        content = "Comparto mi avance en arquitectura limpia para Android.",
-        imageRes = R.drawable.image_feed_architecture_progress_seeder,
-        avatarRes = R.drawable.ic_profile,
-        commentsCount = 7,
-        starsCount = 15,
-        isCourseAnnouncement = false
-    ),
-    FeedPostUi(
-        author = "Carlos Dev",
-        role = FeedAuthorRole.TEACHER,
-        timeAgo = "Hace 1 h",
-        content = "Hoy hice refactor del módulo de autenticación y quedó más limpio.",
-        imageRes = R.drawable.image_feed_auth_refactor_seeder,
-        avatarRes = R.drawable.ic_profile,
-        commentsCount = 11,
-        starsCount = 29,
-        isCourseAnnouncement = false
-    )
-)
+private val mockPosts = FeedSeeders.samplePosts

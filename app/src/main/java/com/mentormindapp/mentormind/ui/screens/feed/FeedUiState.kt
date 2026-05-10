@@ -6,6 +6,8 @@ import com.mentormindapp.mentormind.ui.components.feedPostCard.FeedPostUi
 data class FeedUiState(
     val posts: List<FeedPostUi> = emptyList(),
     val selectedFilter: FeedFilter = FeedFilter.DESTACADOS,
+    val selectedPostIndex: Int? = null,
+    val openSelectedPostAtComments: Boolean = false,
     val cartItemsCount: Int = 0,
     val starredPostIndexes: Set<Int> = emptySet(),
     val starCountByPostIndex: Map<Int, Int> = emptyMap(),
