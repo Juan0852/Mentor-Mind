@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,12 +29,13 @@ import com.mentormindapp.mentormind.ui.components.buttons.MentorMindButton
 import com.mentormindapp.mentormind.ui.components.imageCrop.ImageCropDialog
 import com.mentormindapp.mentormind.ui.components.imageCrop.ImageCropUiModel
 import com.mentormindapp.mentormind.ui.components.publish.PublishCategorySelector
+import com.mentormindapp.mentormind.ui.components.publish.PublishCourseCreationSection
 import com.mentormindapp.mentormind.ui.components.publish.PublishDescriptionInput
 import com.mentormindapp.mentormind.ui.components.publish.PublishImagePickerBox
 import com.mentormindapp.mentormind.ui.components.publish.PublishPostTypeDialog
-import com.mentormindapp.mentormind.ui.components.publish.PublishPriceInput
 import com.mentormindapp.mentormind.ui.components.textFields.MentorMindTextField
 import com.mentormindapp.mentormind.ui.components.topBar.AppTopBar
+import com.mentormindapp.mentormind.ui.screens.publish.PublishCourseClassForm
 import com.mentormindapp.mentormind.ui.screens.publish.enums.PublishCategory
 import com.mentormindapp.mentormind.ui.screens.publish.enums.PublishPostType
 import com.mentormindapp.mentormind.ui.screens.publish.seeders.PublishSeeders
@@ -54,6 +57,10 @@ fun PublishScreen(
     onImageSelected: (String) -> Unit,
     onImageCropChanged: (ImageCropUiModel) -> Unit,
     onPriceChanged: (String) -> Unit,
+    onMaxParticipantsChanged: (String) -> Unit,
+    onAddCourseClassClick: () -> Unit,
+    onRemoveCourseClassClick: (String) -> Unit,
+    onCourseClassChanged: (PublishCourseClassForm) -> Unit,
     onDescriptionChanged: (String) -> Unit,
     onPostTypeSelected: (PublishPostType) -> Unit,
     onPublishAction: () -> Unit,
@@ -116,7 +123,9 @@ fun PublishScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = Spacing.M),
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = Spacing.M)
+                    .padding(bottom = 116.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 VerticalSpacerM()
@@ -124,17 +133,49 @@ fun PublishScreen(
                 MentorMindTextField(
                     value = form.title,
                     onValueChange = onTitleChanged,
-                    placeholder = "Título"
+                    placeholder = if (form.isCourseAnnouncement) {
+                        "Título del curso"
+                    } else {
+                        "Título"
+                    }
                 )
+
+                if (form.isCourseAnnouncement) {
+                    VerticalSpacerM()
+
+                    PublishCourseCreationSection(
+                        form = form,
+                        imageUri = form.imageUrl,
+                        imageCrop = form.imageCrop,
+                        onImageClick = {
+                            if (form.imageUrl.isBlank()) {
+                                imagePickerLauncher.launch("image/*")
+                            } else {
+                                showImageCropDialog = true
+                            }
+                        },
+                        onChangeImageClick = {
+                            imagePickerLauncher.launch("image/*")
+                        },
+                        description = form.description,
+                        onDescriptionChanged = onDescriptionChanged,
+                        onPriceChanged = onPriceChanged,
+                        onMaxParticipantsChanged = onMaxParticipantsChanged,
+                        onAddCourseClassClick = onAddCourseClassClick,
+                        onRemoveCourseClassClick = onRemoveCourseClassClick,
+                        onCourseClassChanged = onCourseClassChanged,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
 
                 VerticalSpacerS()
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (showCategorySelector) {
+                if (showCategorySelector) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         PublishCategorySelector(
                             categories = PublishCategory.entries,
                             selectedCategory = form.category,
@@ -145,50 +186,44 @@ fun PublishScreen(
                         )
 
                         HorizontalSpacerS()
-                    }
 
-                    PublishImagePickerBox(
-                        imageUri = form.imageUrl,
-                        crop = form.imageCrop,
-                        onClick = {
-                            if (form.imageUrl.isBlank()) {
+                        PublishImagePickerBox(
+                            imageUri = form.imageUrl,
+                            crop = form.imageCrop,
+                            onClick = {
+                                if (form.imageUrl.isBlank()) {
+                                    imagePickerLauncher.launch("image/*")
+                                } else {
+                                    showImageCropDialog = true
+                                }
+                            },
+                            onChangeImageClick = {
                                 imagePickerLauncher.launch("image/*")
-                            } else {
-                                showImageCropDialog = true
-                            }
-                        },
-                        onChangeImageClick = {
-                            imagePickerLauncher.launch("image/*")
-                        },
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    if (form.isCourseAnnouncement) {
-                        HorizontalSpacerS()
-
-                        PublishPriceInput(
-                            value = form.price,
-                            onValueChange = onPriceChanged,
+                            },
                             modifier = Modifier.weight(1f)
                         )
                     }
                 }
 
-                VerticalSpacerS()
+                if (!form.isCourseAnnouncement) {
+                    VerticalSpacerS()
 
-                PublishDescriptionInput(
-                    value = form.description,
-                    onValueChange = onDescriptionChanged,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                    PublishDescriptionInput(
+                        value = form.description,
+                        onValueChange = onDescriptionChanged,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
 
                 VerticalSpacerL()
 
                 MentorMindButton(
-                    text = "PUBLICAR",
+                    text = if (form.isCourseAnnouncement) "CREAR" else "PUBLICAR",
                     type = MMButtonType.Primary,
                     enabled = form.isValid,
-                    modifier = Modifier.fillMaxWidth(0.45f),
+                    modifier = Modifier.fillMaxWidth(
+                        if (form.isCourseAnnouncement) 0.34f else 0.45f
+                    ),
                     onClick = onPublishAction
                 )
             }
@@ -237,6 +272,10 @@ private fun PublishScreenPreview() {
             onImageSelected = {},
             onImageCropChanged = {},
             onPriceChanged = {},
+            onMaxParticipantsChanged = {},
+            onAddCourseClassClick = {},
+            onRemoveCourseClassClick = {},
+            onCourseClassChanged = {},
             onDescriptionChanged = {},
             onPostTypeSelected = {},
             onPublishAction = {}

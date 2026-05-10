@@ -13,6 +13,7 @@ class PublishViewModel : ViewModel() {
 
     private val _uiState = MutableStateFlow(PublishUiState())
     val uiState: StateFlow<PublishUiState> = _uiState.asStateFlow()
+    private var nextCourseClassId = 1
 
     fun onPostTypeSelected(postType: PublishPostType) {
         _uiState.update { state ->
@@ -29,6 +30,16 @@ class PublishViewModel : ViewModel() {
                         state.form.price
                     } else {
                         ""
+                    },
+                    maxParticipants = if (postType == PublishPostType.COURSE_ANNOUNCEMENT) {
+                        state.form.maxParticipants
+                    } else {
+                        ""
+                    },
+                    courseClasses = if (postType == PublishPostType.COURSE_ANNOUNCEMENT) {
+                        state.form.courseClasses.ifEmpty { listOf(createCourseClass()) }
+                    } else {
+                        emptyList()
                     }
                 )
             )
@@ -91,6 +102,58 @@ class PublishViewModel : ViewModel() {
         }
     }
 
+    fun onMaxParticipantsChanged(maxParticipants: String) {
+        val sanitizedParticipants = maxParticipants
+            .filter { character -> character.isDigit() }
+            .toIntOrNull()
+            ?.coerceAtMost(PublishFormState.MAX_COURSE_PARTICIPANTS)
+            ?.toString()
+            .orEmpty()
+
+        _uiState.update { state ->
+            state.copy(form = state.form.copy(maxParticipants = sanitizedParticipants))
+        }
+    }
+
+    fun onAddCourseClassClicked() {
+        _uiState.update { state ->
+            state.copy(
+                form = state.form.copy(
+                    courseClasses = state.form.courseClasses + createCourseClass()
+                )
+            )
+        }
+    }
+
+    fun onRemoveCourseClassClicked(courseClassId: String) {
+        _uiState.update { state ->
+            val updatedClasses = state.form.courseClasses
+                .filterNot { courseClass -> courseClass.id == courseClassId }
+
+            state.copy(
+                form = state.form.copy(
+                    courseClasses = updatedClasses.ifEmpty { listOf(createCourseClass()) }
+                )
+            )
+        }
+    }
+
+    fun onCourseClassChanged(updatedCourseClass: PublishCourseClassForm) {
+        _uiState.update { state ->
+            state.copy(
+                form = state.form.copy(
+                    courseClasses = state.form.courseClasses.map { courseClass ->
+                        if (courseClass.id == updatedCourseClass.id) {
+                            updatedCourseClass
+                        } else {
+                            courseClass
+                        }
+                    }
+                )
+            )
+        }
+    }
+
     fun onDescriptionChanged(description: String) {
         _uiState.update { state ->
             state.copy(
@@ -115,5 +178,10 @@ class PublishViewModel : ViewModel() {
         _uiState.update { state ->
             state.copy(isPublishing = false)
         }
+    }
+
+    private fun createCourseClass(): PublishCourseClassForm {
+        val id = "course-class-${nextCourseClassId++}"
+        return PublishCourseClassForm(id = id)
     }
 }
