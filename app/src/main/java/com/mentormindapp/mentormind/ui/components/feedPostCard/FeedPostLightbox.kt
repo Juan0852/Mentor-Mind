@@ -1,6 +1,7 @@
 package com.mentormindapp.mentormind.ui.components.feedPostCard
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -144,7 +146,7 @@ fun FeedPostLightbox(
                             }
 
                             item {
-                                CourseClassTimeline(classes = post.coursePlan)
+                                FeedPostLightboxCoursePlan(classes = post.coursePlan)
                             }
                         }
 
@@ -157,8 +159,14 @@ fun FeedPostLightbox(
                             )
                         }
 
-                        items(post.detailComments) { comment ->
-                            FeedPostLightboxComment(comment = comment)
+                        if (post.detailComments.isEmpty()) {
+                            item {
+                                FeedPostLightboxEmptyComments()
+                            }
+                        } else {
+                            items(post.detailComments) { comment ->
+                                FeedPostLightboxComment(comment = comment)
+                            }
                         }
 
                         item {
@@ -212,6 +220,31 @@ fun FeedPostLightbox(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun FeedPostLightboxCoursePlan(classes: List<CourseClassUiModel>) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f)
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(Spacing.M),
+            verticalArrangement = Arrangement.spacedBy(Spacing.S)
+        ) {
+            CourseClassTimeline(
+                classes = classes.map { courseClass ->
+                    courseClass.copy(isReached = true)
+                },
+                highlightColor = MaterialTheme.colorScheme.tertiary
+            )
         }
     }
 }
@@ -312,7 +345,46 @@ private fun FeedPostLightboxHeader(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+
+            if (!post.isCourseAnnouncement && post.categoryLabel != null) {
+                Spacer(Modifier.size(Spacing.XS))
+                FeedPostLightboxCategoryChip(label = post.categoryLabel)
+            }
         }
+    }
+}
+
+@Composable
+private fun FeedPostLightboxEmptyComments() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.18f))
+            .padding(Spacing.M),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "Sé la primera persona en comentar.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun FeedPostLightboxCategoryChip(label: String) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.18f))
+            .padding(horizontal = Spacing.S, vertical = Spacing.XXS)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.tertiary
+        )
     }
 }
 

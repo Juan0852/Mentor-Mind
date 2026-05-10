@@ -61,8 +61,9 @@ fun FeedRoute(
             viewModel.onStarClicked(index, baseStarsCount)
             onStarClick(index)
         },
-        onReportClick = onReportClick,
-        isPostStarred = viewModel::isPostStarred,
-        getVisibleStarCount = viewModel::getVisibleStarCount
+        onReportClick = { index ->
+            viewModel.onReportClicked(index)
+            onReportClick(index)
+        }
     )
 }

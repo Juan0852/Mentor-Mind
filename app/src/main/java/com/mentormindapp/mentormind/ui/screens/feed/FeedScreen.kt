@@ -44,9 +44,7 @@ fun FeedScreen(
     onCommentClick: (Int) -> Unit = {},
     onCommentSubmit: (Int, String) -> Unit = { _, _ -> },
     onStarClick: (Int, Int) -> Unit = { _, _ -> },
-    onReportClick: (Int) -> Unit = {},
-    isPostStarred: (Int) -> Boolean = { false },
-    getVisibleStarCount: (Int, Int) -> Int = { _, baseStarsCount -> baseStarsCount }
+    onReportClick: (Int) -> Unit = {}
 ) {
     val filters = FeedFilter.entries.toList()
     val selectedPostIndex = uiState.selectedPostIndex
@@ -93,7 +91,11 @@ fun FeedScreen(
                         )
                     ) {
                         itemsIndexed(posts) { index, post ->
-                            val visibleStarCount = getVisibleStarCount(index, post.starsCount)
+                            val visibleStarCount =
+                                uiState.starCountByPostIndex[index] ?: post.starsCount
+                            val isStarred = uiState.starredPostIndexes.contains(index)
+                            val isReported = uiState.reportedPostIndexes.contains(index)
+
                             FeedPostCard(
                                 post = post.copy(starsCount = visibleStarCount),
                                 onPostClick = {
@@ -111,7 +113,8 @@ fun FeedScreen(
                                 onReportClick = {
                                     onReportClick(index)
                                 },
-                                isStarClicked = isPostStarred(index)
+                                isStarClicked = isStarred,
+                                isReported = isReported
                             )
                         }
                     }
