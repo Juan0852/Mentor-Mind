@@ -66,6 +66,20 @@ fun ProfileHeaderCard(
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.secondary
                     )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.XS)
+                    ) {
+                        ProfileMedalImage(
+                            medal = profile.medal,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Text(
+                            text = "Medalla ${profile.medal.label}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.tertiary
+                        )
+                    }
                     Text(
                         text = profile.email,
                         style = MaterialTheme.typography.bodySmall,
