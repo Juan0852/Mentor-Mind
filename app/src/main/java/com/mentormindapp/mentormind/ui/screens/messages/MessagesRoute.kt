@@ -27,10 +27,10 @@ fun MessagesRoute(
         currentUserId = currentUserId,
         draftMessage = draftMessage,
         onDraftMessageChanged = viewModel::onDraftMessageChanged,
-        onSendClick = viewModel::onSendClicked,
-        onTogglePinMessage = viewModel::onTogglePinMessage,
-        onDeleteMessageForMe = viewModel::onDeleteMessageForMe,
-        onDeleteMessageForEveryone = viewModel::onDeleteMessageForEveryone,
+        onSendClick = { viewModel.onSendMessage() },
+        onTogglePinMessage = { messageId -> messageId.toLongOrNull()?.let { viewModel.onPinMessage(it) } },
+        onDeleteMessageForMe = { messageId -> messageId.toLongOrNull()?.let { viewModel.onDeleteMessage(it) } },
+        onDeleteMessageForEveryone = { messageId -> messageId.toLongOrNull()?.let { viewModel.onDeleteMessage(it) } },
         onBackClick = onBackClick
     )
 }

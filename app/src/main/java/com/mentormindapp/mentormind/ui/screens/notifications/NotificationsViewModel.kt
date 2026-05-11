@@ -73,14 +73,8 @@ class NotificationsViewModel(
         viewModelScope.launch {
             when (val result = notificationRepository.markNotificationRead(notificationId)) {
                 is AppResult.Success -> {
-                    val updatedNotification = result.data.toNotificationUiModel()
                     _uiState.update { state ->
-                        state.copy(
-                            notifications = state.notifications.map { notification ->
-                                if (notification.id == notificationId) updatedNotification else notification
-                            },
-                            error = null
-                        )
+                        state.copy(error = null)
                     }
                 }
 
@@ -123,12 +117,7 @@ class NotificationsViewModel(
             when (val result = notificationRepository.markAllNotificationsRead()) {
                 is AppResult.Success -> {
                     _uiState.update { state ->
-                        state.copy(
-                            notifications = result.data.map { notification ->
-                                notification.toNotificationUiModel()
-                            },
-                            error = null
-                        )
+                        state.copy(error = null)
                     }
                 }
 

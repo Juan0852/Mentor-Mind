@@ -1,11 +1,12 @@
 package com.mentormindapp.mentormind.data.repository
 
+import com.mentormindapp.mentormind.data.mapper.post.toProfilePostSummary
 import com.mentormindapp.mentormind.data.mapper.profile.toDomain
 import com.mentormindapp.mentormind.data.remote.api.ProfileApi
 import com.mentormindapp.mentormind.data.remote.dto.profile.UpdateProfileRequestDto
 import com.mentormindapp.mentormind.data.remote.safeNetworkCall
 import com.mentormindapp.mentormind.domain.model.AppResult
-import com.mentormindapp.mentormind.domain.model.Post
+import com.mentormindapp.mentormind.domain.model.ProfilePostSummary
 import com.mentormindapp.mentormind.domain.model.Profile
 import com.mentormindapp.mentormind.domain.model.User
 import com.mentormindapp.mentormind.domain.model.map
@@ -57,8 +58,8 @@ class RemoteProfileRepository(
         }.map { it.toDomain() }
     }
 
-    override suspend fun getUserPosts(userId: Long): AppResult<List<Post>> {
+    override suspend fun getUserPosts(userId: Long): AppResult<List<ProfilePostSummary>> {
         return safeNetworkCall { profileApi.getUserPosts(userId) }
-            .map { posts -> posts.map { it.toDomain() } }
+            .map { posts -> posts.map { it.toProfilePostSummary() } }
     }
 }
