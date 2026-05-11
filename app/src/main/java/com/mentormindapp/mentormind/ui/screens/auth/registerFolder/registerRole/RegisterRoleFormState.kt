@@ -7,6 +7,6 @@ data class RegisterRoleFormState(
 )
 
 object RegisterRoleValues {
-    const val STUDENT = "student"
-    const val TEACHER = "teacher"
+    const val STUDENT = "STUDENT"
+    const val TEACHER = "TEACHER"
 }

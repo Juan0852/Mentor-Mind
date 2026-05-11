@@ -41,7 +41,7 @@ import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.register.seed
 fun RegisterScreen(
     uiState: RegisterUiState,
     snackbarHostState: SnackbarHostState,
-    onFullNameChanged: (String) -> Unit,
+    onUsernameChanged: (String) -> Unit,
     onEmailChanged: (String) -> Unit,
     onPasswordChanged: (String) -> Unit,
     onConfirmPasswordChanged: (String) -> Unit,
@@ -63,7 +63,7 @@ fun RegisterScreen(
             RegisterContent(
                 uiState = uiState,
                 form = form,
-                onFullNameChanged = onFullNameChanged,
+                onUsernameChanged = onUsernameChanged,
                 onEmailChanged = onEmailChanged,
                 onPasswordChanged = onPasswordChanged,
                 onConfirmPasswordChanged = onConfirmPasswordChanged,
@@ -79,7 +79,7 @@ fun RegisterScreen(
 private fun ColumnScope.RegisterContent(
     uiState: RegisterUiState,
     form: RegisterFormState,
-    onFullNameChanged: (String) -> Unit,
+    onUsernameChanged: (String) -> Unit,
     onEmailChanged: (String) -> Unit,
     onPasswordChanged: (String) -> Unit,
     onConfirmPasswordChanged: (String) -> Unit,
@@ -104,10 +104,10 @@ private fun ColumnScope.RegisterContent(
     )
 
     MentorMindTextField(
-        value = form.fullName,
-        onValueChange = onFullNameChanged,
+        value = form.username,
+        onValueChange = onUsernameChanged,
         placeholder = "Nombre de usuario",
-        error = form.fullNameError,
+        error = form.usernameError,
         leadingIcon = {
             Icon(
                 painter = painterResource(id = R.drawable.ic_profile),
@@ -227,7 +227,7 @@ private fun RegisterScreenPreview() {
         RegisterScreen(
             uiState = RegisterSeeders.idle,
             snackbarHostState = SnackbarHostState(),
-            onFullNameChanged = {},
+            onUsernameChanged = {},
             onEmailChanged = {},
             onPasswordChanged = {},
             onConfirmPasswordChanged = {},
