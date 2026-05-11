@@ -18,6 +18,6 @@ interface PostRepository {
     suspend fun createComment(postId: Long, body: String): AppResult<Post>
     suspend fun starPost(postId: Long): AppResult<Post>
     suspend fun unstarPost(postId: Long): AppResult<Post>
-    suspend fun reportPost(postId: Long): AppResult<Unit>
+    suspend fun reportPost(postId: Long, reason: String = "", details: String? = null): AppResult<Unit>
     suspend fun getPostsByUser(userId: Long): AppResult<List<Post>>
 }
