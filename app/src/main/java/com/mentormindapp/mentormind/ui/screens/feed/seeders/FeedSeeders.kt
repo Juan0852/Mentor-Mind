@@ -9,6 +9,7 @@ import com.mentormindapp.mentormind.ui.components.feedPostCard.FeedPostUi
 object FeedSeeders {
     val samplePosts = listOf(
         FeedPostUi(
+            authorId = 2,
             author = "MentorMind Team",
             role = FeedAuthorRole.TEACHER,
             timeAgo = "Hace 5 min",
@@ -43,6 +44,7 @@ object FeedSeeders {
             )
         ),
         FeedPostUi(
+            authorId = 1,
             author = "Ana García",
             role = FeedAuthorRole.STUDENT,
             timeAgo = "Hace 22 min",
@@ -63,6 +65,7 @@ object FeedSeeders {
             )
         ),
         FeedPostUi(
+            authorId = 2,
             author = "Carlos Dev",
             role = FeedAuthorRole.TEACHER,
             timeAgo = "Hace 1 h",

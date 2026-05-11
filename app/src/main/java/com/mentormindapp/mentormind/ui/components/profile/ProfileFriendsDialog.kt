@@ -66,7 +66,6 @@ fun ProfileFriendsDialog(
                                 friend = friend,
                                 onClick = {
                                     onFriendClick(friend.id)
-                                    onDismissRequest()
                                 }
                             )
                         }

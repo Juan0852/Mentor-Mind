@@ -64,6 +64,8 @@ fun FeedRoute(
         onReportClick = { index ->
             viewModel.onReportClicked(index)
             onReportClick(index)
-        }
+        },
+        onAuthorClick = viewModel::onAuthorClicked,
+        onAuthorProfileDismiss = viewModel::onAuthorProfileDismissed
     )
 }

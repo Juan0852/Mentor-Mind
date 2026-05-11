@@ -9,7 +9,6 @@ import com.mentormindapp.mentormind.ui.screens.profile.enums.ProfileErrorType
 
 @Composable
 fun ProfileRoute(
-    userId: String? = null,
     onCartClick: () -> Unit = {},
     onCoursesClick: () -> Unit = {},
     onHomeClick: () -> Unit = {},
@@ -17,13 +16,11 @@ fun ProfileRoute(
     onNotificationsClick: () -> Unit = {},
     onProfileClick: () -> Unit = {},
     onEditProfileClick: () -> Unit = {},
-    onPublicProfileClick: (String) -> Unit = {},
     onUnauthorized: () -> Unit = {},
     onLogoutClick: () -> Unit = {}
 ) {
     val viewModel: ProfileViewModel = viewModel()
     val uiState by viewModel.uiState.collectAsState()
-    val isOwnProfile = userId == null
 
     LaunchedEffect(uiState.errorType) {
         if (uiState.errorType == ProfileErrorType.Unauthorized) {
@@ -33,9 +30,7 @@ fun ProfileRoute(
     }
 
     ProfileScreen(
-        uiState = uiState.copy(
-            profile = uiState.profile?.copy(isOwnProfile = isOwnProfile)
-        ),
+        uiState = uiState,
         onCartClick = onCartClick,
         onCoursesClick = onCoursesClick,
         onHomeClick = onHomeClick,
@@ -48,13 +43,14 @@ fun ProfileRoute(
         },
         onViewAllFriendsClick = viewModel::onShowAllFriendsClicked,
         onDismissFriendsDialog = viewModel::onFriendsDialogDismissed,
-        onFriendClick = { friendId -> onPublicProfileClick(friendId.toString()) },
+        onFriendClick = viewModel::onFriendClick,
+        onDismissPublicProfile = viewModel::onPublicProfileDismissed,
         onDismissEditProfileDialog = viewModel::onEditProfileDialogDismissed,
         onEditUsernameChanged = viewModel::onEditUsernameChanged,
         onEditProfileImageClick = viewModel::onEditProfileImageClicked,
         onEditProfileImageSelected = viewModel::onEditProfileImageSelected,
         onEditProfileImageCropChanged = viewModel::onEditProfileImageCropChanged,
         onSaveProfileChanges = viewModel::onSaveProfileChanges,
-        onLogoutClick = onLogoutClick.takeIf { isOwnProfile } ?: { }
+        onLogoutClick = onLogoutClick
     )
 }

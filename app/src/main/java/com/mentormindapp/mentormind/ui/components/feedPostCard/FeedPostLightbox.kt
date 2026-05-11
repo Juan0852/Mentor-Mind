@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,7 +65,8 @@ fun FeedPostLightbox(
     onDismissRequest: () -> Unit,
     openAtComments: Boolean = false,
     onHireClick: () -> Unit = {},
-    onCommentSubmit: (String) -> Unit = {}
+    onCommentSubmit: (String) -> Unit = {},
+    onAuthorClick: () -> Unit = {}
 ) {
     val commentsHeaderIndex = 3 +
         (if (post.coursePlan.isNotEmpty()) 2 else 0)
@@ -111,7 +113,7 @@ fun FeedPostLightbox(
                         verticalArrangement = Arrangement.spacedBy(Spacing.M)
                     ) {
                         item {
-                            FeedPostLightboxHeader(post = post)
+                            FeedPostLightboxHeader(post = post, onAuthorClick = onAuthorClick)
                         }
 
                         item {
@@ -304,10 +306,13 @@ private fun FeedPostLightboxCommentInput(
 
 @Composable
 private fun FeedPostLightboxHeader(
-    post: FeedPostUi
+    post: FeedPostUi,
+    onAuthorClick: () -> Unit = {}
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onAuthorClick),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(

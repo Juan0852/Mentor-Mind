@@ -47,6 +47,7 @@ fun FeedPostCard(
     onCommentClick: () -> Unit = {},
     onStarClick: () -> Unit = {},
     onReportClick: () -> Unit = {},
+    onAuthorClick: () -> Unit = {},
     isStarClicked: Boolean = false,
     isReported: Boolean = false
 ) {
@@ -68,7 +69,8 @@ fun FeedPostCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.clickable(onClick = onAuthorClick)
                 ) {
                     Image(
                         painter = painterResource(id = post.avatarRes),

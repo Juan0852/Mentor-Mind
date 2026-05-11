@@ -192,6 +192,18 @@ class FeedViewModel : ViewModel() {
             )
         }
     }
+
+    fun onAuthorClicked(authorId: Long) {
+        _uiState.update { state ->
+            state.copy(selectedAuthorId = authorId)
+        }
+    }
+
+    fun onAuthorProfileDismissed() {
+        _uiState.update { state ->
+            state.copy(selectedAuthorId = null)
+        }
+    }
 }
 
 private val mockPosts = FeedSeeders.samplePosts

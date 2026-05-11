@@ -13,6 +13,7 @@ import com.mentormindapp.mentormind.ui.screens.cart.CartRoute
 import com.mentormindapp.mentormind.ui.screens.courses.CoursesRoute
 import com.mentormindapp.mentormind.ui.screens.feed.FeedRoute
 import com.mentormindapp.mentormind.ui.screens.messages.MessagesRoute
+import com.mentormindapp.mentormind.ui.screens.notifications.NotificationsRoute
 import com.mentormindapp.mentormind.ui.screens.onboarding.OnboardingScreen
 import com.mentormindapp.mentormind.ui.screens.profile.ProfileRoute
 import com.mentormindapp.mentormind.ui.screens.publish.PublishRoute
@@ -121,6 +122,9 @@ fun AppNavGraph(
                 },
                 onProfileClick = {
                     navController.navigate(NavRoutes.PROFILE)
+                },
+                onNotificationsClick = {
+                    navController.navigate(NavRoutes.NOTIFICATIONS)
                 }
             )
         }
@@ -147,6 +151,9 @@ fun AppNavGraph(
                 },
                 onProfileClick = {
                     navController.navigate(NavRoutes.PROFILE)
+                },
+                onNotificationsClick = {
+                    navController.navigate(NavRoutes.NOTIFICATIONS)
                 }
             )
         }
@@ -173,6 +180,9 @@ fun AppNavGraph(
                 },
                 onProfileClick = {
                     navController.navigate(NavRoutes.PROFILE)
+                },
+                onNotificationsClick = {
+                    navController.navigate(NavRoutes.NOTIFICATIONS)
                 }
             )
         }
@@ -215,6 +225,9 @@ fun AppNavGraph(
                 },
                 onProfileClick = {
                     navController.navigate(NavRoutes.PROFILE)
+                },
+                onNotificationsClick = {
+                    navController.navigate(NavRoutes.NOTIFICATIONS)
                 }
             )
         }
@@ -249,49 +262,17 @@ fun AppNavGraph(
                         popUpTo(NavRoutes.FEED) { inclusive = true }
                     }
                 },
-                onPublicProfileClick = { userId ->
-                    navController.navigate(NavRoutes.publicProfile(userId))
+                onNotificationsClick = {
+                    navController.navigate(NavRoutes.NOTIFICATIONS)
                 }
             )
         }
 
-        composable(
-            route = NavRoutes.PUBLIC_PROFILE,
-            arguments = listOf(
-                navArgument(NavRoutes.USER_ID_ARG) {
-                    type = NavType.StringType
-                }
-            )
-        ) { backStackEntry ->
-            val userId = backStackEntry.arguments?.getString(NavRoutes.USER_ID_ARG).orEmpty()
-            // TODO(unfinished): Conectar perfil público con GET /users/{id}.
-            ProfileRoute(
-                userId = userId,
-                onCartClick = {
-                    navController.navigate(NavRoutes.CART)
-                },
-                onHomeClick = {
-                    navController.navigate(NavRoutes.FEED) {
-                        popUpTo(NavRoutes.FEED) { inclusive = false }
-                    }
-                },
-                onCreatePostClick = {
-                    navController.navigate(NavRoutes.PUBLISH)
-                },
-                onCoursesClick = {
-                    navController.navigate(NavRoutes.COURSES)
-                },
-                onProfileClick = {
+        composable(NavRoutes.NOTIFICATIONS) {
+            // TODO(unfinished): Conectar notificaciones con endpoint real.
+            NotificationsRoute(
+                onBackClick = {
                     navController.popBackStack()
-                },
-                onUnauthorized = {
-                    navController.navigate(NavRoutes.LOGIN) {
-                        popUpTo(NavRoutes.FEED) { inclusive = true }
-                    }
-                },
-                onLogoutClick = {},
-                onPublicProfileClick = { otherUserId ->
-                    navController.navigate(NavRoutes.publicProfile(otherUserId))
                 }
             )
         }
