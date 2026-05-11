@@ -1,36 +1,40 @@
 package com.mentormindapp.mentormind.data.remote.dto.profile
 
-import com.mentormindapp.mentormind.data.remote.dto.common.UserSummaryResponseDto
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class ProfileResponseDto(
-    val user: UserSummaryResponseDto,
+    val id: Long,
+    val username: String,
+    val email: String? = null,
+    @SerialName("profileImageUrl")
+    val imageUrl: String? = null,
+    val description: String? = null,
+    @SerialName("puntuation")
     val points: Int = 0,
+    @SerialName("rol")
+    val role: String,
     val medal: String,
-    val nextMedal: String? = null,
-    val pointsToNextMedal: Int = 0,
-    val progressPercentage: Int = 0,
+    @SerialName("nextRankPoints")
+    val nextRankPoints: Int? = null,
+    @SerialName("progressToNextRank")
+    val progressToNextRank: Double? = null,
     val programmingLanguages: List<String> = emptyList(),
-    val posts: List<ProfilePostSummaryResponseDto> = emptyList(),
-    val friends: List<UserSummaryResponseDto> = emptyList(),
-    val friendsCount: Int = 0,
-    val mutualFriendsCount: Int? = null,
+    @SerialName("postsCount")
+    val postsCount: Int = 0,
     val starsReceived: Int = 0,
     val coursesPublished: Int = 0,
     val questionsCount: Int = 0,
     val projectsCount: Int = 0,
-    val isOwnProfile: Boolean = false
-)
-
-@Serializable
-data class PublicProfileResponseDto(
-    val profile: ProfileResponseDto
+    val friendsCount: Int = 0,
+    val mutualFriendsCount: Int? = null
 )
 
 @Serializable
 data class UpdateProfileRequestDto(
     val username: String? = null,
+    @SerialName("profileImageUrl")
     val imageUrl: String? = null,
     val description: String? = null,
     val programmingLanguages: List<String>? = null
@@ -47,8 +51,13 @@ data class ProfilePostSummaryResponseDto(
 
 @Serializable
 data class FriendResponseDto(
-    val user: UserSummaryResponseDto,
-    val mutualFriendsCount: Int? = null
+    val id: Long,
+    val username: String,
+    @SerialName("profileImageUrl")
+    val imageUrl: String? = null,
+    val medal: String? = null,
+    @SerialName("rol")
+    val role: String
 )
 
 @Serializable
