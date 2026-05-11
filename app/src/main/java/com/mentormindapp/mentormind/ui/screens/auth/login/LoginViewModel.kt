@@ -1,7 +1,11 @@
 package com.mentormindapp.mentormind.ui.screens.auth.login
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.mentormindapp.mentormind.domain.model.AppError
+import com.mentormindapp.mentormind.domain.model.AppResult
+import com.mentormindapp.mentormind.domain.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -9,7 +13,9 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class LoginViewModel : ViewModel() {
+class LoginViewModel(
+    private val authRepository: AuthRepository
+) : ViewModel() {
 
     private val passwordGenericError =
         "Contraseña inválida. Toca el ícono (i) para ver los requisitos."
@@ -47,7 +53,7 @@ class LoginViewModel : ViewModel() {
         }
     }
 
-    fun onLoginClicked(): Boolean {
+    fun onLoginClicked() {
         val form = _uiState.value.form
         val emailError = validateEmail(form.email)
         val passwordError = validatePassword(form.password)
@@ -68,11 +74,20 @@ class LoginViewModel : ViewModel() {
 
         if (!isValid) {
             viewModelScope.launch {
-                _events.emit(LoginUiEvent.ShowSnackbar("Correo electrónico ya en uso."))
+                _events.emit(LoginUiEvent.ShowSnackbar("Revisa el correo y la contraseña."))
             }
+            return
         }
 
-        return isValid
+        viewModelScope.launch {
+            when (val result = authRepository.login(form.email, form.password)) {
+                is AppResult.Success -> _events.emit(LoginUiEvent.NavigateHome)
+                is AppResult.Error -> {
+                    _uiState.update { state -> state.copy(isLoading = false) }
+                    _events.emit(LoginUiEvent.ShowSnackbar(result.error.toLoginMessage()))
+                }
+            }
+        }
     }
 
     fun onLoginNavigationHandled() {
@@ -101,5 +116,27 @@ class LoginViewModel : ViewModel() {
         if (!password.any { it.isDigit() }) return passwordGenericError
         if (!password.any { !it.isLetterOrDigit() }) return passwordGenericError
         return null
+    }
+
+    private fun AppError.toLoginMessage(): String {
+        return when (this) {
+            AppError.Network -> "No se pudo conectar con el servidor."
+            AppError.Unauthorized -> "Correo o contraseña incorrectos."
+            AppError.EmptyBody -> "El servidor no devolvió sesión."
+            is AppError.Validation -> message ?: "Revisa los datos ingresados."
+            is AppError.Server -> message ?: "Error del servidor. Intenta de nuevo."
+            is AppError.Unknown -> message ?: "No se pudo iniciar sesión."
+        }
+    }
+
+    companion object {
+        fun factory(authRepository: AuthRepository): ViewModelProvider.Factory {
+            return object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                    return LoginViewModel(authRepository) as T
+                }
+            }
+        }
     }
 }

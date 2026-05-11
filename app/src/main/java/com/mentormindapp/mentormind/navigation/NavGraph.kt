@@ -1,11 +1,15 @@
 package com.mentormindapp.mentormind.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavType
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.mentormindapp.mentormind.data.di.MentorMindAppContainer
 import com.mentormindapp.mentormind.ui.screens.auth.login.LoginRoute
 import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.register.RegisterRoute
 import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.registerRole.RegisterRoleRoute
@@ -19,19 +23,27 @@ import com.mentormindapp.mentormind.ui.screens.profile.ProfileRoute
 import com.mentormindapp.mentormind.ui.screens.publish.PublishRoute
 import com.mentormindapp.mentormind.ui.screens.splash.SplashDestination
 import com.mentormindapp.mentormind.ui.screens.splash.SplashRoute
+import kotlinx.coroutines.launch
 
 @Composable
 fun AppNavGraph(
     navController: NavHostController
 ) {
+    val context = LocalContext.current
+    val appContainer = remember(context) {
+        MentorMindAppContainer.create(context)
+    }
+    val coroutineScope = rememberCoroutineScope()
+
     NavHost(
         navController = navController,
         startDestination = NavRoutes.SPLASH
     ) {
 
         composable(NavRoutes.SPLASH) {
-            // TODO(unfinished): Resolver destino real desde sesión/onboarding persistido.
+            // TODO(unfinished): Persistir onboarding completado.
             SplashRoute(
+                authRepository = appContainer.authRepository,
                 onNavigate = { destination ->
                     when (destination) {
                         SplashDestination.Onboarding -> {
@@ -66,8 +78,8 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.LOGIN) {
-            // TODO(unfinished): Reemplazar navegación mock por flujo real de autenticación.
             LoginRoute(
+                authRepository = appContainer.authRepository,
                 onLoginClick = {
                     navController.navigate(NavRoutes.FEED) {
                         popUpTo(NavRoutes.LOGIN) { inclusive = true }
@@ -258,8 +270,11 @@ fun AppNavGraph(
                     }
                 },
                 onLogoutClick = {
-                    navController.navigate(NavRoutes.LOGIN) {
-                        popUpTo(NavRoutes.FEED) { inclusive = true }
+                    coroutineScope.launch {
+                        appContainer.authRepository.logout()
+                        navController.navigate(NavRoutes.LOGIN) {
+                            popUpTo(NavRoutes.FEED) { inclusive = true }
+                        }
                     }
                 },
                 onNotificationsClick = {

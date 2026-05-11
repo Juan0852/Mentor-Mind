@@ -50,6 +50,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended.android)
     implementation(libs.androidx.compose.ui.text.google.fonts)
+    implementation(libs.androidx.datastore.preferences)
     implementation(libs.ads.mobile.sdk)
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.navigation.compose)
