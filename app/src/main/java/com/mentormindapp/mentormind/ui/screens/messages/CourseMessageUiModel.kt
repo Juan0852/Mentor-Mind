@@ -8,5 +8,6 @@ data class CourseMessageUiModel(
     val body: String,
     val timeLabel: String,
     @param:DrawableRes val avatarRes: Int,
-    val isMine: Boolean = false
+    val isMine: Boolean = false,
+    val isAuthorTeacher: Boolean = false
 )

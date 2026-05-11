@@ -18,10 +18,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -32,6 +34,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,6 +55,7 @@ import com.mentormindapp.mentormind.ui.theme.Spacing
 @Composable
 fun MessagesScreen(
     uiState: MessagesUiState,
+    currentUserId: String,
     draftMessage: String,
     onDraftMessageChanged: (String) -> Unit,
     onSendClick: () -> Unit,
@@ -60,6 +64,14 @@ fun MessagesScreen(
     onDeleteMessageForEveryone: (String) -> Unit,
     onBackClick: () -> Unit = {}
 ) {
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(uiState.messages.size) {
+        if (uiState.messages.isNotEmpty()) {
+            listState.animateScrollToItem(uiState.messages.size - 1)
+        }
+    }
+
     Scaffold(
         topBar = {
             AppTopBar(
@@ -79,26 +91,61 @@ fun MessagesScreen(
                 participantsLabel = uiState.participantsLabel
             )
 
-            LazyColumn(
+            Box(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxWidth(),
-                contentPadding = PaddingValues(Spacing.M),
-                verticalArrangement = Arrangement.spacedBy(Spacing.S)
+                    .fillMaxWidth()
             ) {
-                items(
-                    items = uiState.messages.sortedByDescending { message ->
-                        uiState.pinnedMessageIds.contains(message.id)
-                    },
-                    key = { message -> message.id }
-                ) { message ->
-                    MessageBubble(
-                        message = message,
-                        isPinned = uiState.pinnedMessageIds.contains(message.id),
-                        onTogglePinMessage = { onTogglePinMessage(message.id) },
-                        onDeleteMessageForMe = { onDeleteMessageForMe(message.id) },
-                        onDeleteMessageForEveryone = { onDeleteMessageForEveryone(message.id) }
-                    )
+                if (uiState.messages.isEmpty()) {
+                    MessagesEmptyState()
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        state = listState,
+                        contentPadding = PaddingValues(Spacing.M),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.S)
+                    ) {
+                        val pinnedMessages = uiState.pinnedMessages
+                        val unpinnedMessages = uiState.unpinnedMessages
+
+                        if (pinnedMessages.isNotEmpty()) {
+                            item {
+                                PinnedSectionHeader()
+                            }
+
+                            items(
+                                items = pinnedMessages,
+                                key = { it.id }
+                            ) { message ->
+                                MessageBubble(
+                                    message = message,
+                                    isPinned = true,
+                                    currentUserId = currentUserId,
+                                    onTogglePinMessage = { onTogglePinMessage(message.id) },
+                                    onDeleteMessageForMe = { onDeleteMessageForMe(message.id) },
+                                    onDeleteMessageForEveryone = { onDeleteMessageForEveryone(message.id) }
+                                )
+                            }
+
+                            item {
+                                Spacer(Modifier.height(Spacing.M))
+                            }
+                        }
+
+                        items(
+                            items = unpinnedMessages,
+                            key = { it.id }
+                        ) { message ->
+                            MessageBubble(
+                                message = message,
+                                isPinned = uiState.pinnedMessageIds.contains(message.id),
+                                currentUserId = currentUserId,
+                                onTogglePinMessage = { onTogglePinMessage(message.id) },
+                                onDeleteMessageForMe = { onDeleteMessageForMe(message.id) },
+                                onDeleteMessageForEveryone = { onDeleteMessageForEveryone(message.id) }
+                            )
+                        }
+                    }
                 }
             }
 
@@ -120,30 +167,73 @@ private fun MessagesHeader(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(Spacing.M),
+            .padding(horizontal = Spacing.M, vertical = Spacing.XS),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Text(
+            text = courseTitle,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.Bold
+        )
+
+        Text(
+            text = participantsLabel,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun PinnedSectionHeader() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = Spacing.XXS),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Start
+    ) {
+        Icon(
+            imageVector = Icons.Default.PushPin,
+            contentDescription = null,
+            modifier = Modifier.size(14.dp),
+            tint = MaterialTheme.colorScheme.primary
+        )
+
+        Spacer(Modifier.width(Spacing.XXS))
+
+        Text(
+            text = "Mensajes fijados",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
+private fun MessagesEmptyState() {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.secondary)
-                .padding(horizontal = Spacing.M, vertical = Spacing.M),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = courseTitle,
+                text = "Sin mensajes",
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSecondary,
-                fontWeight = FontWeight.Bold
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Spacing.XXS))
 
             Text(
-                text = participantsLabel,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSecondary
+                text = "Se el primero en enviar un mensaje.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -153,21 +243,24 @@ private fun MessagesHeader(
 private fun MessageBubble(
     message: CourseMessageUiModel,
     isPinned: Boolean,
+    currentUserId: String,
     onTogglePinMessage: () -> Unit,
     onDeleteMessageForMe: () -> Unit,
     onDeleteMessageForEveryone: () -> Unit
 ) {
     var isMenuExpanded by remember { mutableStateOf(false) }
+
     val bubbleColor = when {
         isPinned -> MaterialTheme.colorScheme.primaryContainer
         message.isMine -> MaterialTheme.colorScheme.secondaryContainer
+        message.isAuthorTeacher -> MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f)
         else -> MaterialTheme.colorScheme.surfaceVariant
     }
-    val bubbleContentColor = if (isPinned) {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurface
+    val bubbleContentColor = when {
+        isPinned -> MaterialTheme.colorScheme.onPrimaryContainer
+        else -> MaterialTheme.colorScheme.onSurface
     }
+    val showDeleteForEveryone = message.isAuthorTeacher || message.isMine
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -179,23 +272,38 @@ private fun MessageBubble(
                 .widthIn(max = 300.dp)
                 .clip(MaterialTheme.shapes.medium)
                 .background(bubbleColor)
-                .padding(horizontal = 12.dp, vertical = 10.dp)
+                .padding(horizontal = Spacing.M, vertical = Spacing.S)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                MessageAvatar(message = message)
+                if (!message.isMine) {
+                    MessageAvatar(message = message)
 
-                Spacer(Modifier.width(Spacing.S))
+                    Spacer(Modifier.width(Spacing.XS))
+                }
 
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = message.authorName,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = bubbleContentColor,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = message.authorName,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = bubbleContentColor,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        if (message.isAuthorTeacher) {
+                            Spacer(Modifier.width(Spacing.XXS))
+
+                            Text(
+                                text = "Profesor",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.tertiary,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
@@ -205,24 +313,28 @@ private fun MessageBubble(
                         )
 
                         if (isPinned) {
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(Modifier.width(Spacing.XXS))
 
-                            Text(
-                                text = "Fijado",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Bold
+                            Icon(
+                                imageVector = Icons.Default.PushPin,
+                                contentDescription = "Fijado",
+                                modifier = Modifier.size(12.dp),
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
                 }
 
                 Box {
-                    IconButton(onClick = { isMenuExpanded = true }) {
+                    IconButton(
+                        onClick = { isMenuExpanded = true },
+                        modifier = Modifier.size(32.dp)
+                    ) {
                         Icon(
                             imageVector = Icons.Default.MoreVert,
                             contentDescription = "Opciones del mensaje",
-                            tint = bubbleContentColor
+                            modifier = Modifier.size(18.dp),
+                            tint = bubbleContentColor.copy(alpha = 0.6f)
                         )
                     }
 
@@ -246,18 +358,20 @@ private fun MessageBubble(
                                 onDeleteMessageForMe()
                             }
                         )
-                        DropdownMenuItem(
-                            text = { Text(text = "Eliminar para todos") },
-                            onClick = {
-                                isMenuExpanded = false
-                                onDeleteMessageForEveryone()
-                            }
-                        )
+                        if (showDeleteForEveryone) {
+                            DropdownMenuItem(
+                                text = { Text(text = "Eliminar para todos") },
+                                onClick = {
+                                    isMenuExpanded = false
+                                    onDeleteMessageForEveryone()
+                                }
+                            )
+                        }
                     }
                 }
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.XXS))
 
             Text(
                 text = message.body,
@@ -277,7 +391,7 @@ private fun MessageAvatar(
         painter = painterResource(id = message.avatarRes),
         contentDescription = "Foto de ${message.authorName}",
         modifier = Modifier
-            .size(40.dp)
+            .size(32.dp)
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surfaceVariant),
         contentScale = ContentScale.Crop
@@ -295,7 +409,7 @@ private fun MessageInput(
         modifier = modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
-            .padding(Spacing.M),
+            .padding(horizontal = Spacing.M, vertical = Spacing.S),
         verticalAlignment = Alignment.CenterVertically
     ) {
         OutlinedTextField(
@@ -306,7 +420,7 @@ private fun MessageInput(
                 Text(text = "Escribe un mensaje")
             },
             maxLines = 3,
-            shape = MaterialTheme.shapes.medium,
+            shape = MaterialTheme.shapes.large,
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.18f),
                 unfocusedContainerColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f),
@@ -340,22 +454,44 @@ private fun MessageInput(
 @Composable
 private fun MessagesScreenPreview() {
     MentorMindTheme {
-        Box(modifier = Modifier.fillMaxSize()) {
-            MessagesScreen(
-                uiState = MessagesUiState(
-                    courseId = "android-compose",
-                    courseTitle = MessagesSeeders.courseTitle("android-compose"),
-                    participantsLabel = MessagesSeeders.participantsLabel("android-compose"),
-                    messages = MessagesSeeders.sampleMessages("android-compose")
-                ),
-                draftMessage = "",
-                onDraftMessageChanged = {},
-                onSendClick = {},
-                onTogglePinMessage = {},
-                onDeleteMessageForMe = {},
-                onDeleteMessageForEveryone = {},
-                onBackClick = {}
-            )
-        }
+        MessagesScreen(
+            uiState = MessagesUiState(
+                courseId = "android-compose",
+                courseTitle = MessagesSeeders.courseTitle("android-compose"),
+                participantsLabel = MessagesSeeders.participantsLabel("android-compose"),
+                messages = MessagesSeeders.sampleMessages("android-compose")
+            ),
+            currentUserId = "compose-3",
+            draftMessage = "",
+            onDraftMessageChanged = {},
+            onSendClick = {},
+            onTogglePinMessage = {},
+            onDeleteMessageForMe = {},
+            onDeleteMessageForEveryone = {},
+            onBackClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun MessagesEmptyPreview() {
+    MentorMindTheme {
+        MessagesScreen(
+            uiState = MessagesUiState(
+                courseId = "empty-course",
+                courseTitle = "Curso vacio",
+                participantsLabel = "0 participantes",
+                messages = emptyList()
+            ),
+            currentUserId = "user-1",
+            draftMessage = "",
+            onDraftMessageChanged = {},
+            onSendClick = {},
+            onTogglePinMessage = {},
+            onDeleteMessageForMe = {},
+            onDeleteMessageForEveryone = {},
+            onBackClick = {}
+        )
     }
 }

@@ -31,7 +31,8 @@ object MessagesSeeders {
             authorName = "MentorMind Team",
             body = "Hoy revisamos estado, recomposicion y como partir componentes sin sufrir.",
             timeLabel = "09:10",
-            avatarRes = R.drawable.mentor_mind_logo_recortado
+            avatarRes = R.drawable.mentor_mind_logo_recortado,
+            isAuthorTeacher = true
         ),
         CourseMessageUiModel(
             id = "compose-2",
@@ -56,7 +57,8 @@ object MessagesSeeders {
             authorName = "Carlos Dev",
             body = "Traigan una feature pequena para mapear capas en clase.",
             timeLabel = "12:04",
-            avatarRes = R.drawable.mentor_mind_logo_recortado
+            avatarRes = R.drawable.mentor_mind_logo_recortado,
+            isAuthorTeacher = true
         ),
         CourseMessageUiModel(
             id = "architecture-2",
@@ -73,7 +75,8 @@ object MessagesSeeders {
             authorName = "Ana Garcia",
             body = "El reto de hoy es reconstruir una card responsive sin romper el contenido.",
             timeLabel = "16:30",
-            avatarRes = R.drawable.mentor_mind_logo_recortado
+            avatarRes = R.drawable.mentor_mind_logo_recortado,
+            isAuthorTeacher = true
         ),
         CourseMessageUiModel(
             id = "frontend-2",

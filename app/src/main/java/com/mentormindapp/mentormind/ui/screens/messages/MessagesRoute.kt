@@ -1,6 +1,7 @@
 package com.mentormindapp.mentormind.ui.screens.messages
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,6 +22,8 @@ fun MessagesRoute(
     var hiddenMessageIds by remember(courseId) { mutableStateOf(emptySet<String>()) }
     var pinnedMessageIds by remember(courseId) { mutableStateOf(emptySet<String>()) }
 
+    val currentUserId = "compose-3"
+
     MessagesScreen(
         uiState = MessagesUiState(
             courseId = courseId,
@@ -29,6 +32,7 @@ fun MessagesRoute(
             messages = messages.filterNot { message -> hiddenMessageIds.contains(message.id) },
             pinnedMessageIds = pinnedMessageIds
         ),
+        currentUserId = currentUserId,
         draftMessage = draftMessage,
         onDraftMessageChanged = { draftMessage = it },
         onSendClick = {
@@ -36,7 +40,7 @@ fun MessagesRoute(
 
             if (cleanMessage.isNotEmpty()) {
                 messages = messages + CourseMessageUiModel(
-                    id = "local-${messages.size}",
+                    id = "local-${System.currentTimeMillis()}",
                     authorName = "Tu",
                     body = cleanMessage,
                     timeLabel = "Ahora",
