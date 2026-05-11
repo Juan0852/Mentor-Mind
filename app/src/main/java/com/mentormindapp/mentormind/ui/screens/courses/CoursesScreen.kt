@@ -4,11 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -49,26 +52,39 @@ fun CoursesScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    start = Spacing.M,
-                    end = Spacing.M,
-                    top = Spacing.M,
-                    bottom = 116.dp
-                ),
-                verticalArrangement = Arrangement.spacedBy(Spacing.S)
-            ) {
-                items(
-                    items = uiState.courses,
-                    key = { course -> course.id }
-                ) { course ->
-                    CourseCatalogCard(
-                        model = course,
-                        isExpanded = uiState.expandedCourseIds.contains(course.id),
-                        onExpandClick = { onCourseExpandClick(course.id) },
-                        onMessagesClick = { onMessagesClick(course.id) }
-                    )
+            when {
+                uiState.isLoading && uiState.courses.isEmpty() -> {
+                    CoursesStateMessage(text = "Cargando cursos...")
+                }
+                uiState.errorMessage != null && uiState.courses.isEmpty() -> {
+                    CoursesStateMessage(text = uiState.errorMessage)
+                }
+                uiState.courses.isEmpty() -> {
+                    CoursesStateMessage(text = "No hay cursos disponibles por ahora.")
+                }
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            start = Spacing.M,
+                            end = Spacing.M,
+                            top = Spacing.M,
+                            bottom = 116.dp
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.S)
+                    ) {
+                        items(
+                            items = uiState.courses,
+                            key = { course -> course.id }
+                        ) { course ->
+                            CourseCatalogCard(
+                                model = course,
+                                isExpanded = uiState.expandedCourseIds.contains(course.id),
+                                onExpandClick = { onCourseExpandClick(course.id) },
+                                onMessagesClick = { onMessagesClick(course.id) }
+                            )
+                        }
+                    }
                 }
             }
 
@@ -101,6 +117,18 @@ fun CoursesScreen(
                 }
             )
         }
+    }
+}
+
+@Composable
+private fun CoursesStateMessage(text: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(Spacing.L),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text = text)
     }
 }
 

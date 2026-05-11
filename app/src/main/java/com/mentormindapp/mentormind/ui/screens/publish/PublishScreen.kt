@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -219,10 +221,25 @@ fun PublishScreen(
 
                 VerticalSpacerL()
 
+                uiState.errorMessage?.let { message ->
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(bottom = Spacing.S)
+                    )
+                }
+
                 MentorMindButton(
-                    text = if (form.isCourseAnnouncement) "CREAR" else "PUBLICAR",
+                    text = if (uiState.isPublishing) {
+                        "ENVIANDO..."
+                    } else if (form.isCourseAnnouncement) {
+                        "CREAR"
+                    } else {
+                        "PUBLICAR"
+                    },
                     type = MMButtonType.Primary,
-                    enabled = form.isValid,
+                    enabled = form.isValid && !uiState.isPublishing,
                     modifier = Modifier.fillMaxWidth(
                         if (form.isCourseAnnouncement) 0.34f else 0.45f
                     ),

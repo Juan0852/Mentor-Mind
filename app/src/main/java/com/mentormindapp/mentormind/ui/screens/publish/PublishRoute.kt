@@ -1,12 +1,15 @@
 package com.mentormindapp.mentormind.ui.screens.publish
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.mentormindapp.mentormind.domain.repository.CourseRepository
 
 @Composable
 fun PublishRoute(
+    courseRepository: CourseRepository,
     onBackClick: () -> Unit = {},
     onCartClick: () -> Unit = {},
     onPublishClick: () -> Unit = {},
@@ -16,8 +19,21 @@ fun PublishRoute(
     onNotificationsClick: () -> Unit = {},
     onProfileClick: () -> Unit = {}
 ) {
-    val viewModel: PublishViewModel = viewModel()
+    val viewModel: PublishViewModel = viewModel(
+        factory = PublishViewModel.factory(courseRepository)
+    )
     val uiState by viewModel.uiState.collectAsState()
+
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                PublishUiEvent.NavigateAfterPublish -> {
+                    viewModel.onPublishNavigationHandled()
+                    onPublishClick()
+                }
+            }
+        }
+    }
 
     PublishScreen(
         uiState = uiState,
