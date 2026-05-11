@@ -1,31 +1,21 @@
 package com.mentormindapp.mentormind.data.mapper.message
 
 import com.mentormindapp.mentormind.data.mapper.common.toDomain
-import com.mentormindapp.mentormind.data.remote.dto.message.CourseRoomResponseDto
 import com.mentormindapp.mentormind.data.remote.dto.message.MessageResponseDto
-import com.mentormindapp.mentormind.domain.model.CourseRoom
 import com.mentormindapp.mentormind.domain.model.Message
-
-fun CourseRoomResponseDto.toDomain(): CourseRoom {
-    return CourseRoom(
-        courseId = courseId,
-        title = title,
-        participantsCount = participantsCount,
-        teacher = teacher.toDomain(),
-        messages = messages.map { it.toDomain() },
-        pinnedMessages = pinnedMessages.map { it.toDomain() }
-    )
-}
+import com.mentormindapp.mentormind.domain.model.User
+import com.mentormindapp.mentormind.domain.model.UserRole
 
 fun MessageResponseDto.toDomain(): Message {
+    val resolvedAuthor = author?.toDomain()
     return Message(
         id = id,
-        author = author.toDomain(),
-        body = body,
+        author = resolvedAuthor ?: User(id = 0, username = "", role = UserRole.STUDENT),
+        body = content,
         createdAt = createdAt,
-        isMine = isMine,
+        isMine = false,
         isPinned = isPinned,
-        deletedForMe = deletedForMe,
-        deletedForEveryone = deletedForEveryone
+        deletedForMe = false,
+        deletedForEveryone = false
     )
 }

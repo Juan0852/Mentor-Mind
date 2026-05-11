@@ -1,9 +1,8 @@
 package com.mentormindapp.mentormind.data.remote.api
 
-import com.mentormindapp.mentormind.data.remote.dto.message.CourseRoomResponseDto
-import com.mentormindapp.mentormind.data.remote.dto.message.DeleteMessageRequestDto
+import com.mentormindapp.mentormind.data.remote.dto.common.ApiMessageResponseDto
+import com.mentormindapp.mentormind.data.remote.dto.common.PageDto
 import com.mentormindapp.mentormind.data.remote.dto.message.MessageResponseDto
-import com.mentormindapp.mentormind.data.remote.dto.message.PinMessageRequestDto
 import com.mentormindapp.mentormind.data.remote.dto.message.SendMessageRequestDto
 import retrofit2.Response
 import retrofit2.http.Body
@@ -12,13 +11,21 @@ import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface MessageApi {
 
-    @GET("courses/{courseId}/room")
-    suspend fun getCourseRoom(
+    @GET("courses/{courseId}/messages")
+    suspend fun getCourseMessages(
+        @Path("courseId") courseId: Long,
+        @Query("page") page: Int? = null,
+        @Query("size") size: Int? = null
+    ): Response<PageDto<MessageResponseDto>>
+
+    @GET("courses/{courseId}/messages/pinned")
+    suspend fun getPinnedMessages(
         @Path("courseId") courseId: Long
-    ): Response<CourseRoomResponseDto>
+    ): Response<List<MessageResponseDto>>
 
     @POST("courses/{courseId}/messages")
     suspend fun sendMessage(
@@ -29,14 +36,12 @@ interface MessageApi {
     @PATCH("courses/{courseId}/messages/{messageId}/pin")
     suspend fun pinMessage(
         @Path("courseId") courseId: Long,
-        @Path("messageId") messageId: Long,
-        @Body request: PinMessageRequestDto
+        @Path("messageId") messageId: Long
     ): Response<MessageResponseDto>
 
     @DELETE("courses/{courseId}/messages/{messageId}")
     suspend fun deleteMessage(
         @Path("courseId") courseId: Long,
-        @Path("messageId") messageId: Long,
-        @Body request: DeleteMessageRequestDto
-    ): Response<Unit>
+        @Path("messageId") messageId: Long
+    ): Response<ApiMessageResponseDto>
 }
