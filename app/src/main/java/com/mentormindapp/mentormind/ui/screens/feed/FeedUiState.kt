@@ -7,6 +7,8 @@ import com.mentormindapp.mentormind.ui.screens.profile.enums.ProfileRole
 
 data class FeedUiState(
     val posts: List<FeedPostUi> = emptyList(),
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null,
     val selectedFilter: FeedFilter = FeedFilter.DESTACADOS,
     val selectedPostIndex: Int? = null,
     val openSelectedPostAtComments: Boolean = false,

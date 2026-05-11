@@ -4,9 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.mentormindapp.mentormind.domain.repository.PostRepository
 
 @Composable
 fun FeedRoute(
+    postRepository: PostRepository,
     onCartClick: () -> Unit = {},
     onCoursesClick: () -> Unit = {},
     onHomeClick: () -> Unit = {},
@@ -18,7 +20,9 @@ fun FeedRoute(
     onStarClick: (Int) -> Unit = {},
     onReportClick: (Int) -> Unit = {}
 ) {
-    val viewModel: FeedViewModel = viewModel()
+    val viewModel: FeedViewModel = viewModel(
+        factory = FeedViewModel.factory(postRepository)
+    )
     val uiState by viewModel.uiState.collectAsState()
 
     FeedScreen(

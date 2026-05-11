@@ -123,6 +123,7 @@ fun AppNavGraph(
         composable(NavRoutes.FEED) {
             // TODO(unfinished): Conectar feed con datos reales paginados desde backend.
             FeedRoute(
+                postRepository = appContainer.postRepository,
                 onCartClick = {
                     navController.navigate(NavRoutes.CART)
                 },

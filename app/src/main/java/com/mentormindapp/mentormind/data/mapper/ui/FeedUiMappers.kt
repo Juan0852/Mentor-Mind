@@ -11,6 +11,7 @@ import com.mentormindapp.mentormind.ui.components.feedPostCard.FeedPostUi
 
 fun Post.toFeedPostUi(): FeedPostUi {
     return FeedPostUi(
+        id = id,
         authorId = author.id,
         author = author.username,
         role = author.role.toFeedAuthorRole(),
