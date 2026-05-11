@@ -1,7 +1,7 @@
 package com.mentormindapp.mentormind.data.remote.api
 
+import com.mentormindapp.mentormind.data.remote.dto.common.ApiMessageResponseDto
 import com.mentormindapp.mentormind.data.remote.dto.profile.FriendResponseDto
-import com.mentormindapp.mentormind.data.remote.dto.profile.FriendshipRequestDto
 import com.mentormindapp.mentormind.data.remote.dto.profile.ProfileResponseDto
 import com.mentormindapp.mentormind.data.remote.dto.profile.UpdateProfileRequestDto
 import com.mentormindapp.mentormind.data.remote.dto.profile.UserPostsResponseDto
@@ -22,26 +22,29 @@ interface ProfileApi {
         @Body request: UpdateProfileRequestDto
     ): Response<ProfileResponseDto>
 
+    @PATCH("users/me/deactivate")
+    suspend fun deactivateAccount(): Response<ApiMessageResponseDto>
+
     @GET("users/{userId}")
     suspend fun getPublicProfile(
         @Path("userId") userId: Long
     ): Response<ProfileResponseDto>
 
-    @GET("users/me/friends")
+    @GET("friendships/me/friends")
     suspend fun getMyFriends(): Response<List<FriendResponseDto>>
 
-    @GET("users/{userId}/friends")
+    @GET("friendships/users/{userId}/friends")
     suspend fun getUserFriends(
         @Path("userId") userId: Long
     ): Response<List<FriendResponseDto>>
 
-    @POST("friendships")
+    @POST("friendships/{userId}")
     suspend fun requestFriendship(
-        @Body request: FriendshipRequestDto
+        @Path("userId") userId: Long
     ): Response<FriendResponseDto>
 
-    @GET("users/{userId}/posts")
+    @GET("posts/author/{userId}")
     suspend fun getUserPosts(
         @Path("userId") userId: Long
-    ): Response<UserPostsResponseDto>
+    ): Response<List<com.mentormindapp.mentormind.data.remote.dto.post.PostSummaryResponseDto>>
 }

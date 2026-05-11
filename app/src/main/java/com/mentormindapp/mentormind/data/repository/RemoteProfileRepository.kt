@@ -2,12 +2,11 @@ package com.mentormindapp.mentormind.data.repository
 
 import com.mentormindapp.mentormind.data.mapper.profile.toDomain
 import com.mentormindapp.mentormind.data.remote.api.ProfileApi
-import com.mentormindapp.mentormind.data.remote.dto.profile.FriendshipRequestDto
 import com.mentormindapp.mentormind.data.remote.dto.profile.UpdateProfileRequestDto
 import com.mentormindapp.mentormind.data.remote.safeNetworkCall
 import com.mentormindapp.mentormind.domain.model.AppResult
+import com.mentormindapp.mentormind.domain.model.Post
 import com.mentormindapp.mentormind.domain.model.Profile
-import com.mentormindapp.mentormind.domain.model.ProfilePostSummary
 import com.mentormindapp.mentormind.domain.model.User
 import com.mentormindapp.mentormind.domain.model.map
 import com.mentormindapp.mentormind.domain.repository.ProfileRepository
@@ -54,12 +53,12 @@ class RemoteProfileRepository(
 
     override suspend fun requestFriendship(targetUserId: Long): AppResult<User> {
         return safeNetworkCall {
-            profileApi.requestFriendship(FriendshipRequestDto(targetUserId = targetUserId))
+            profileApi.requestFriendship(targetUserId)
         }.map { it.toDomain() }
     }
 
-    override suspend fun getUserPosts(userId: Long): AppResult<List<ProfilePostSummary>> {
+    override suspend fun getUserPosts(userId: Long): AppResult<List<Post>> {
         return safeNetworkCall { profileApi.getUserPosts(userId) }
-            .map { response -> response.posts.map { it.toDomain() } }
+            .map { posts -> posts.map { it.toDomain() } }
     }
 }
