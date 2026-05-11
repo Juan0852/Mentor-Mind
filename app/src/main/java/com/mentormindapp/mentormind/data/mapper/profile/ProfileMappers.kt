@@ -1,6 +1,6 @@
 package com.mentormindapp.mentormind.data.mapper.profile
 
-import com.mentormindapp.mentormind.data.mapper.common.toDomain
+import com.mentormindapp.mentormind.data.mapper.common.toUserRole
 import com.mentormindapp.mentormind.data.mapper.post.toPostCategory
 import com.mentormindapp.mentormind.data.mapper.post.toPostType
 import com.mentormindapp.mentormind.data.remote.dto.profile.FriendResponseDto
@@ -10,18 +10,27 @@ import com.mentormindapp.mentormind.domain.model.Profile
 import com.mentormindapp.mentormind.domain.model.ProfileMedal
 import com.mentormindapp.mentormind.domain.model.ProfilePostSummary
 import com.mentormindapp.mentormind.domain.model.User
+import com.mentormindapp.mentormind.domain.model.UserRole
 
-fun ProfileResponseDto.toDomain(): Profile {
+fun ProfileResponseDto.toDomain(isOwnProfile: Boolean = false): Profile {
     return Profile(
-        user = user.toDomain(),
+        user = User(
+            id = id,
+            username = username,
+            email = email,
+            imageUrl = imageUrl,
+            description = description,
+            role = role.toUserRole(),
+            isActive = true
+        ),
         points = points,
         medal = medal.toProfileMedal(),
-        nextMedal = nextMedal?.toProfileMedal(),
-        pointsToNextMedal = pointsToNextMedal,
-        progressPercentage = progressPercentage,
+        nextMedal = resolveNextMedal(medal.toProfileMedal()),
+        pointsToNextMedal = nextRankPoints ?: 0,
+        progressPercentage = progressToNextRank?.toInt() ?: 0,
         programmingLanguages = programmingLanguages,
-        posts = posts.map { it.toDomain() },
-        friends = friends.map { it.toDomain() },
+        posts = emptyList(),
+        friends = emptyList(),
         friendsCount = friendsCount,
         mutualFriendsCount = mutualFriendsCount,
         starsReceived = starsReceived,
@@ -32,8 +41,28 @@ fun ProfileResponseDto.toDomain(): Profile {
     )
 }
 
+private fun resolveNextMedal(current: ProfileMedal): ProfileMedal? {
+    return when (current) {
+        ProfileMedal.BRONZE -> ProfileMedal.SILVER
+        ProfileMedal.SILVER -> ProfileMedal.GOLD
+        ProfileMedal.GOLD -> ProfileMedal.PLATINUM
+        ProfileMedal.PLATINUM -> ProfileMedal.EMERALD
+        ProfileMedal.EMERALD -> ProfileMedal.RUBY
+        ProfileMedal.RUBY -> ProfileMedal.DIAMOND
+        ProfileMedal.DIAMOND -> null
+    }
+}
+
 fun FriendResponseDto.toDomain(): User {
-    return user.toDomain()
+    return User(
+        id = id,
+        username = username,
+        email = null,
+        imageUrl = imageUrl,
+        description = null,
+        role = role.toUserRole(),
+        isActive = true
+    )
 }
 
 fun ProfilePostSummaryResponseDto.toDomain(): ProfilePostSummary {
