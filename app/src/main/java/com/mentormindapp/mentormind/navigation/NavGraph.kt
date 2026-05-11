@@ -92,8 +92,8 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.REGISTER) {
-            // TODO(unfinished): Conectar registro real contra backend.
             RegisterRoute(
+                authRepository = appContainer.authRepository,
                 onNextStepClick = {
                     navController.navigate(NavRoutes.REGISTER_ROLE)
                 },
