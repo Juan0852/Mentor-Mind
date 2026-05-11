@@ -17,7 +17,7 @@ class RemoteCourseRepository(
 
     override suspend fun getCourses(page: Int?, size: Int?): AppResult<List<Course>> {
         return safeNetworkCall { courseApi.getCourses(page = page, size = size) }
-            .map { courses -> courses.map { it.toDomain() } }
+            .map { page -> page.content.map { it.toDomain() } }
     }
 
     override suspend fun getCourse(courseId: Long): AppResult<Course> {
