@@ -48,6 +48,14 @@ object CartSeeders {
         )
     }
 
-    val loaded by lazy { CartUiState(items = sampleItems) }
+    val loaded by lazy {
+        CartUiState(
+            items = sampleItems,
+            selectedItemIds = sampleItems
+                .filter { item -> item.isAvailable && item.isSelected }
+                .map { item -> item.id }
+                .toSet()
+        )
+    }
     val empty by lazy { CartUiState() }
 }

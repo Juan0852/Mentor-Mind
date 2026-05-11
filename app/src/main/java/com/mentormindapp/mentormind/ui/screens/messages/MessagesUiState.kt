@@ -10,8 +10,8 @@ data class MessagesUiState(
     val error: String? = null
 ) {
     val pinnedMessages: List<CourseMessageUiModel>
-        get() = messages.filter { pinnedMessageIds.contains(it.id) }
+        get() = messages.filter { pinnedMessageIds.contains(it.id) || it.isPinned }
 
     val unpinnedMessages: List<CourseMessageUiModel>
-        get() = messages.filterNot { pinnedMessageIds.contains(it.id) }
+        get() = messages.filterNot { pinnedMessageIds.contains(it.id) || it.isPinned }
 }

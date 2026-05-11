@@ -91,12 +91,18 @@ fun MessagesScreen(
                 participantsLabel = uiState.participantsLabel
             )
 
+            if (uiState.error != null) {
+                MessageErrorBanner(error = uiState.error)
+            }
+
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
             ) {
-                if (uiState.messages.isEmpty()) {
+                if (uiState.isLoading && uiState.messages.isEmpty()) {
+                    MessagesLoadingState()
+                } else if (uiState.messages.isEmpty()) {
                     MessagesEmptyState()
                 } else {
                     LazyColumn(
@@ -156,6 +162,32 @@ fun MessagesScreen(
                 modifier = Modifier.imePadding()
             )
         }
+    }
+}
+
+@Composable
+private fun MessageErrorBanner(error: String) {
+    Text(
+        text = error,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Spacing.M, vertical = Spacing.XXS),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.error
+    )
+}
+
+@Composable
+private fun MessagesLoadingState() {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "Cargando mensajes...",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

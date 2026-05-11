@@ -1,17 +1,29 @@
 package com.mentormindapp.mentormind.ui.screens.auth.registerFolder.register
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.mentormindapp.mentormind.domain.model.AppError
+import com.mentormindapp.mentormind.domain.model.AppResult
+import com.mentormindapp.mentormind.domain.repository.AuthRepository
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-class RegisterViewModel : ViewModel() {
+class RegisterViewModel(
+    private val authRepository: AuthRepository
+) : ViewModel() {
 
     private val passwordGenericError =
         "Contraseña inválida. Toca el ícono (i) para ver los requisitos."
 
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState = _uiState.asStateFlow()
+    private val _events = MutableSharedFlow<RegisterUiEvent>()
+    val events = _events.asSharedFlow()
 
     fun onFullNameChanged(fullName: String) {
         _uiState.update { state ->
@@ -81,7 +93,7 @@ class RegisterViewModel : ViewModel() {
         }
     }
 
-    fun onRegisterClicked(): Boolean {
+    fun onRegisterClicked() {
         val form = _uiState.value.form
         val fullNameError = validateFullName(form.fullName)
         val emailError = validateEmail(form.email)
@@ -109,7 +121,22 @@ class RegisterViewModel : ViewModel() {
             )
         }
 
-        return isValid
+        if (!isValid) {
+            viewModelScope.launch {
+                _events.emit(RegisterUiEvent.ShowSnackbar("Revisa los datos del registro."))
+            }
+            return
+        }
+
+        viewModelScope.launch {
+            when (val result = authRepository.register(form.fullName, form.email, form.password)) {
+                is AppResult.Success -> _events.emit(RegisterUiEvent.NavigateNextStep)
+                is AppResult.Error -> {
+                    _uiState.update { state -> state.copy(isLoading = false) }
+                    _events.emit(RegisterUiEvent.ShowSnackbar(result.error.toRegisterMessage()))
+                }
+            }
+        }
     }
 
     fun onRegisterNavigationHandled() {
@@ -150,5 +177,27 @@ class RegisterViewModel : ViewModel() {
         if (confirmPassword.isBlank()) return "Confirma tu contraseña"
         if (confirmPassword != password) return "Las contraseñas no coinciden"
         return null
+    }
+
+    private fun AppError.toRegisterMessage(): String {
+        return when (this) {
+            AppError.Network -> "No se pudo conectar con el servidor."
+            AppError.Unauthorized -> "No se pudo autorizar el registro."
+            AppError.EmptyBody -> "El servidor no devolvió sesión."
+            is AppError.Validation -> message ?: "Revisa los datos ingresados."
+            is AppError.Server -> message ?: "Error del servidor. Intenta de nuevo."
+            is AppError.Unknown -> message ?: "No se pudo crear la cuenta."
+        }
+    }
+
+    companion object {
+        fun factory(authRepository: AuthRepository): ViewModelProvider.Factory {
+            return object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                    return RegisterViewModel(authRepository) as T
+                }
+            }
+        }
     }
 }

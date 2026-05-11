@@ -1,70 +1,36 @@
 package com.mentormindapp.mentormind.ui.screens.messages
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import com.mentormindapp.mentormind.R
-import com.mentormindapp.mentormind.ui.screens.messages.seeders.MessagesSeeders
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.mentormindapp.mentormind.domain.repository.MessageRepository
 
 @Composable
 fun MessagesRoute(
     courseId: String,
+    messageRepository: MessageRepository,
     onBackClick: () -> Unit = {}
 ) {
-    var draftMessage by rememberSaveable(courseId) { mutableStateOf("") }
-    var messages by remember(courseId) {
-        mutableStateOf(MessagesSeeders.sampleMessages(courseId))
-    }
-    var hiddenMessageIds by remember(courseId) { mutableStateOf(emptySet<String>()) }
-    var pinnedMessageIds by remember(courseId) { mutableStateOf(emptySet<String>()) }
-
+    val viewModel: MessagesViewModel = viewModel(
+        factory = MessagesViewModel.factory(
+            courseId = courseId,
+            messageRepository = messageRepository
+        )
+    )
+    val uiState by viewModel.uiState.collectAsState()
+    val draftMessage by viewModel.draftMessage.collectAsState()
     val currentUserId = "compose-3"
 
     MessagesScreen(
-        uiState = MessagesUiState(
-            courseId = courseId,
-            courseTitle = MessagesSeeders.courseTitle(courseId),
-            participantsLabel = MessagesSeeders.participantsLabel(courseId),
-            messages = messages.filterNot { message -> hiddenMessageIds.contains(message.id) },
-            pinnedMessageIds = pinnedMessageIds
-        ),
+        uiState = uiState,
         currentUserId = currentUserId,
         draftMessage = draftMessage,
-        onDraftMessageChanged = { draftMessage = it },
-        onSendClick = {
-            val cleanMessage = draftMessage.trim()
-
-            if (cleanMessage.isNotEmpty()) {
-                messages = messages + CourseMessageUiModel(
-                    id = "local-${System.currentTimeMillis()}",
-                    authorName = "Tu",
-                    body = cleanMessage,
-                    timeLabel = "Ahora",
-                    avatarRes = R.drawable.image_product,
-                    isMine = true
-                )
-                draftMessage = ""
-            }
-        },
-        onTogglePinMessage = { messageId ->
-            pinnedMessageIds = if (pinnedMessageIds.contains(messageId)) {
-                pinnedMessageIds - messageId
-            } else {
-                pinnedMessageIds + messageId
-            }
-        },
-        onDeleteMessageForMe = { messageId ->
-            hiddenMessageIds = hiddenMessageIds + messageId
-        },
-        onDeleteMessageForEveryone = { messageId ->
-            messages = messages.filterNot { message -> message.id == messageId }
-            pinnedMessageIds = pinnedMessageIds - messageId
-            hiddenMessageIds = hiddenMessageIds - messageId
-        },
+        onDraftMessageChanged = viewModel::onDraftMessageChanged,
+        onSendClick = viewModel::onSendClicked,
+        onTogglePinMessage = viewModel::onTogglePinMessage,
+        onDeleteMessageForMe = viewModel::onDeleteMessageForMe,
+        onDeleteMessageForEveryone = viewModel::onDeleteMessageForEveryone,
         onBackClick = onBackClick
     )
 }

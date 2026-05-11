@@ -7,16 +7,20 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.mentormindapp.mentormind.domain.repository.AuthRepository
 
 @Composable
 fun LoginRoute(
+    authRepository: AuthRepository,
     onLoginClick: () -> Unit = {},
     onForgotPasswordClick: () -> Unit = {},
     onGoogleClick: () -> Unit = {},
     onFacebookClick: () -> Unit = {},
     onRegisterClick: () -> Unit = {}
 ) {
-    val viewModel: LoginViewModel = viewModel()
+    val viewModel: LoginViewModel = viewModel(
+        factory = LoginViewModel.factory(authRepository)
+    )
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -24,6 +28,10 @@ fun LoginRoute(
         viewModel.events.collect { event ->
             when (event) {
                 is LoginUiEvent.ShowSnackbar -> snackbarHostState.showSnackbar(event.message)
+                LoginUiEvent.NavigateHome -> {
+                    onLoginClick()
+                    viewModel.onLoginNavigationHandled()
+                }
             }
         }
     }
@@ -34,12 +42,7 @@ fun LoginRoute(
         onEmailChanged = viewModel::onEmailChanged,
         onPasswordChanged = viewModel::onPasswordChanged,
         onPasswordRulesExpandedChange = viewModel::onPasswordRulesExpandedChange,
-        onLoginAction = {
-            if (viewModel.onLoginClicked()) {
-                onLoginClick()
-                viewModel.onLoginNavigationHandled()
-            }
-        },
+        onLoginAction = viewModel::onLoginClicked,
         onForgotPasswordClick = onForgotPasswordClick,
         onGoogleClick = onGoogleClick,
         onFacebookClick = onFacebookClick,

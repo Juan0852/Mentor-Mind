@@ -1,62 +1,68 @@
 package com.mentormindapp.mentormind.ui.screens.profile
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.mentormindapp.mentormind.data.mapper.ui.toProfileFriendUi
+import com.mentormindapp.mentormind.data.mapper.ui.toProfilePostUi
+import com.mentormindapp.mentormind.data.mapper.ui.toProfileUi
+import com.mentormindapp.mentormind.domain.model.AppError
+import com.mentormindapp.mentormind.domain.model.AppResult
+import com.mentormindapp.mentormind.domain.repository.ProfileRepository
 import com.mentormindapp.mentormind.ui.components.imageCrop.ImageCropUiModel
 import com.mentormindapp.mentormind.ui.screens.profile.enums.ProfileErrorType
-import com.mentormindapp.mentormind.ui.screens.profile.enums.ProfileMedal
-import com.mentormindapp.mentormind.ui.screens.profile.enums.ProfileProgrammingLanguage
-import com.mentormindapp.mentormind.ui.screens.profile.enums.ProfileRole
+import com.mentormindapp.mentormind.ui.screens.profile.seeders.ProfileSeeders
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-class ProfileViewModel : ViewModel() {
+class ProfileViewModel(
+    private val profileRepository: ProfileRepository
+) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(
-        ProfileUiState(
-            profile = buildProfile(
-                id = 1,
-                username = "CuentaEjemplo",
-                email = "cuentaejemplo@mentormind.com",
-                imageUrl = null,
-                description = "Profesor de Android y Spring. Me encanta ayudar a estudiantes a dominar la programación.",
-                role = ProfileRole.TEACHER,
-                points = 150,
-                medal = ProfileMedal.PLATA,
-                languages = listOf(
-                    ProfileProgrammingLanguage.JAVA,
-                    ProfileProgrammingLanguage.JAVASCRIPT,
-                    ProfileProgrammingLanguage.HTML
-                ),
-                posts = listOf(
-                    ProfilePostUi(
-                        title = "Curso de APIs con Spring Security",
-                        type = "COURSE_ANNOUNCEMENT",
-                        category = null,
-                        starsCount = 42
-                    ),
-                    ProfilePostUi(
-                        title = "Mi primer flujo MVVM completo",
-                        type = "COMMUNITY_POST",
-                        category = "PROJECT",
-                        starsCount = 18
-                    )
-                ),
-                friends = listOf(
-                    ProfileFriendUi(id = 1, username = "Ana García", role = ProfileRole.STUDENT),
-                    ProfileFriendUi(id = 2, username = "Carlos Dev", role = ProfileRole.TEACHER),
-                    ProfileFriendUi(id = 3, username = "Lucía Code", role = ProfileRole.STUDENT),
-                    ProfileFriendUi(id = 4, username = "Mateo API", role = ProfileRole.TEACHER)
-                ),
-                friendsCount = 24,
-                starsReceived = 138,
-                coursesPublished = 3,
-                questionsCount = 6,
-                projectsCount = 4
-            )
-        )
-    )
+    private val _uiState = MutableStateFlow(ProfileSeeders.teacherLoaded.copy(isLoading = true))
     val uiState = _uiState.asStateFlow()
+
+    private var isUsingSeederFallback = true
+
+    init {
+        loadProfile()
+    }
+
+    fun loadProfile() {
+        viewModelScope.launch {
+            _uiState.update { state ->
+                state.copy(isLoading = true, errorType = null)
+            }
+
+            when (val result = profileRepository.getMyProfile()) {
+                is AppResult.Success -> {
+                    isUsingSeederFallback = false
+                    val profile = result.data.toProfileUi()
+                    _uiState.update { state ->
+                        state.copy(
+                            isLoading = false,
+                            profile = profile,
+                            errorType = null
+                        )
+                    }
+                    refreshOwnProfileSocialDetails(profile.id)
+                }
+
+                is AppResult.Error -> {
+                    isUsingSeederFallback = true
+                    _uiState.update { state ->
+                        state.copy(
+                            isLoading = false,
+                            errorType = result.error.toProfileErrorType()
+                                .takeIf { it == ProfileErrorType.Unauthorized }
+                        )
+                    }
+                }
+            }
+        }
+    }
 
     fun showLoadingState() {
         _uiState.update { state ->
@@ -93,17 +99,63 @@ class ProfileViewModel : ViewModel() {
     }
 
     fun onFriendClick(friendId: Long) {
+        if (isUsingSeederFallback) {
+            _uiState.update { state ->
+                state.copy(
+                    selectedFriendId = friendId,
+                    selectedPublicProfile = null,
+                    isPublicProfileLoading = false,
+                    publicProfileError = null,
+                    isFriendsDialogVisible = false
+                )
+            }
+            return
+        }
+
         _uiState.update { state ->
             state.copy(
                 selectedFriendId = friendId,
+                selectedPublicProfile = null,
+                isPublicProfileLoading = true,
+                publicProfileError = null,
                 isFriendsDialogVisible = false
             )
+        }
+
+        viewModelScope.launch {
+            when (val result = profileRepository.getPublicProfile(friendId)) {
+                is AppResult.Success -> {
+                    val publicProfile = result.data.toProfileUi()
+                    _uiState.update { state ->
+                        state.copy(
+                            selectedPublicProfile = publicProfile,
+                            isPublicProfileLoading = false,
+                            publicProfileError = null
+                        )
+                    }
+                    refreshPublicProfileSocialDetails(publicProfile.id)
+                }
+
+                is AppResult.Error -> {
+                    _uiState.update { state ->
+                        state.copy(
+                            isPublicProfileLoading = false,
+                            publicProfileError = result.error.toProfileDialogMessage()
+                        )
+                    }
+                }
+            }
         }
     }
 
     fun onPublicProfileDismissed() {
         _uiState.update { state ->
-            state.copy(selectedFriendId = null)
+            state.copy(
+                selectedFriendId = null,
+                selectedPublicProfile = null,
+                isPublicProfileLoading = false,
+                publicProfileError = null
+            )
         }
     }
 
@@ -182,6 +234,60 @@ class ProfileViewModel : ViewModel() {
     }
 
     fun onSaveProfileChanges() {
+        val state = _uiState.value
+        val normalizedUsername = state.editUsername.trim()
+
+        if (normalizedUsername.equals("JuanitoActualizado", ignoreCase = true)) {
+            _uiState.update { currentState ->
+                currentState.copy(editUsernameError = "Este username ya está en uso")
+            }
+            return
+        }
+
+        if (isUsingSeederFallback) {
+            saveProfileChangesLocally()
+            return
+        }
+
+        viewModelScope.launch {
+            when (
+                val result = profileRepository.updateMyProfile(
+                    username = normalizedUsername,
+                    imageUrl = state.editProfileImageUrl.trim().ifBlank { null },
+                    description = state.profile?.description,
+                    programmingLanguages = state.profile?.languages?.map { it.apiValue }
+                )
+            ) {
+                is AppResult.Success -> {
+                    _uiState.update { currentState ->
+                        currentState.copy(
+                            profile = result.data.toProfileUi(),
+                            isEditProfileDialogVisible = false,
+                            editUsername = "",
+                            editProfileImageUrl = "",
+                            editUsernameError = null,
+                            originalEditUsername = "",
+                            originalEditProfileImageUrl = "",
+                            editProfileImageCrop = ImageCropUiModel.Default,
+                            originalEditProfileImageCrop = ImageCropUiModel.Default
+                        )
+                    }
+                }
+
+                is AppResult.Error -> {
+                    _uiState.update { currentState ->
+                        currentState.copy(
+                            editUsernameError = result.error.toProfileEditMessage(),
+                            errorType = result.error.toProfileErrorType()
+                                .takeIf { it == ProfileErrorType.Unauthorized }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun saveProfileChangesLocally() {
         _uiState.update { state ->
             val profile = state.profile ?: return@update state
             val normalizedUsername = state.editUsername.trim()
@@ -208,63 +314,99 @@ class ProfileViewModel : ViewModel() {
             )
         }
     }
-}
 
-private fun buildProfile(
-    id: Long,
-    username: String,
-    email: String,
-    imageUrl: String?,
-    description: String? = null,
-    role: ProfileRole,
-    points: Int,
-    medal: ProfileMedal,
-    languages: List<ProfileProgrammingLanguage>,
-    posts: List<ProfilePostUi>,
-    friends: List<ProfileFriendUi>,
-    friendsCount: Int,
-    starsReceived: Int,
-    coursesPublished: Int,
-    questionsCount: Int,
-    projectsCount: Int,
-    isActive: Boolean = true
-): ProfileUi {
-    val nextMedal = medal.nextMedal()
-    val pointsToNextMedal = nextMedal
-        ?.let { next -> (next.requiredPoints - points).coerceAtLeast(0) }
-        ?: 0
+    private suspend fun refreshOwnProfileSocialDetails(userId: Long) {
+        val friendsResult = profileRepository.getMyFriends()
+        val postsResult = profileRepository.getUserPosts(userId)
 
-    val currentMedalPoints = medal.requiredPoints
-    val nextMedalPoints = nextMedal?.requiredPoints ?: points
-    val progressPercentage = if (nextMedal == null) {
-        100
-    } else {
-        (((points - currentMedalPoints).toFloat() /
-            (nextMedalPoints - currentMedalPoints).toFloat()) * 100)
-            .toInt()
-            .coerceIn(0, 100)
+        _uiState.update { state ->
+            val profile = state.profile ?: return@update state
+            state.copy(
+                profile = profile.copy(
+                    friends = when (friendsResult) {
+                        is AppResult.Success -> friendsResult.data.map { friend -> friend.toProfileFriendUi() }
+                        is AppResult.Error -> profile.friends
+                    },
+                    friendsCount = when (friendsResult) {
+                        is AppResult.Success -> friendsResult.data.size
+                        is AppResult.Error -> profile.friendsCount
+                    },
+                    posts = when (postsResult) {
+                        is AppResult.Success -> postsResult.data.map { post -> post.toProfilePostUi() }
+                        is AppResult.Error -> profile.posts
+                    }
+                )
+            )
+        }
     }
 
-    return ProfileUi(
-        id = id,
-        username = username,
-        email = email,
-        imageUrl = imageUrl,
-        description = description,
-        role = role,
-        points = points,
-        medal = medal,
-        nextMedal = nextMedal,
-        pointsToNextMedal = pointsToNextMedal,
-        progressPercentage = progressPercentage,
-        languages = languages,
-        posts = posts,
-        friends = friends,
-        friendsCount = friendsCount,
-        starsReceived = starsReceived,
-        coursesPublished = coursesPublished,
-        questionsCount = questionsCount,
-        projectsCount = projectsCount,
-        isActive = isActive
-    )
+    private suspend fun refreshPublicProfileSocialDetails(userId: Long) {
+        val friendsResult = profileRepository.getUserFriends(userId)
+        val postsResult = profileRepository.getUserPosts(userId)
+
+        _uiState.update { state ->
+            val publicProfile = state.selectedPublicProfile ?: return@update state
+            state.copy(
+                selectedPublicProfile = publicProfile.copy(
+                    friends = when (friendsResult) {
+                        is AppResult.Success -> friendsResult.data.map { friend -> friend.toProfileFriendUi() }
+                        is AppResult.Error -> publicProfile.friends
+                    },
+                    friendsCount = when (friendsResult) {
+                        is AppResult.Success -> friendsResult.data.size
+                        is AppResult.Error -> publicProfile.friendsCount
+                    },
+                    posts = when (postsResult) {
+                        is AppResult.Success -> postsResult.data.map { post -> post.toProfilePostUi() }
+                        is AppResult.Error -> publicProfile.posts
+                    }
+                )
+            )
+        }
+    }
+
+    private fun AppError.toProfileErrorType(): ProfileErrorType {
+        return when (this) {
+            AppError.Unauthorized -> ProfileErrorType.Unauthorized
+            is AppError.Server -> when (code) {
+                403 -> ProfileErrorType.Forbidden
+                404 -> ProfileErrorType.NotFound
+                else -> ProfileErrorType.Unknown
+            }
+            else -> ProfileErrorType.Unknown
+        }
+    }
+
+    private fun AppError.toProfileEditMessage(): String {
+        return when (this) {
+            AppError.Network -> "No se pudo conectar con el servidor."
+            AppError.Unauthorized -> "Tu sesión expiró. Inicia sesión de nuevo."
+            AppError.EmptyBody -> "El servidor no devolvió el perfil actualizado."
+            is AppError.Validation -> message ?: "Revisa los datos del perfil."
+            is AppError.Server -> message ?: "Error del servidor al actualizar perfil."
+            is AppError.Unknown -> message ?: "No se pudo actualizar el perfil."
+        }
+    }
+
+    private fun AppError.toProfileDialogMessage(): String {
+        return when (this) {
+            AppError.Network -> "No se pudo conectar con el servidor."
+            AppError.Unauthorized -> "Tu sesión expiró. Inicia sesión de nuevo."
+            AppError.EmptyBody -> "El servidor no devolvió el perfil."
+            is AppError.Validation -> message ?: "No se pudo abrir este perfil."
+            is AppError.Server -> message ?: "Error del servidor al cargar perfil."
+            is AppError.Unknown -> message ?: "No se pudo cargar este perfil."
+        }
+    }
+
+    companion object {
+        fun factory(profileRepository: ProfileRepository): ViewModelProvider.Factory {
+            return object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                    return ProfileViewModel(profileRepository) as T
+                }
+            }
+        }
+    }
 }

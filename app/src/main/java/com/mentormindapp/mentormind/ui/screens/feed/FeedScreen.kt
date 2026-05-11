@@ -5,15 +5,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import com.mentormindapp.mentormind.R
 import com.mentormindapp.mentormind.ui.components.bottomBar.BottomNavFourActionsPanel
 import com.mentormindapp.mentormind.ui.components.bottomBar.CutoutButton
@@ -98,45 +102,64 @@ fun FeedScreen(
                         onFilterSelected = onFilterSelected
                     )
 
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.S),
-                        contentPadding = PaddingValues(
-                            start = Spacing.M,
-                            end = Spacing.M,
-                            top = Spacing.M,
-                            bottom = 116.dp
-                        )
-                    ) {
-                        itemsIndexed(posts) { index, post ->
-                            val visibleStarCount =
-                                uiState.starCountByPostIndex[index] ?: post.starsCount
-                            val isStarred = uiState.starredPostIndexes.contains(index)
-                            val isReported = uiState.reportedPostIndexes.contains(index)
+                    when {
+                        uiState.isLoading && posts.isEmpty() -> {
+                            FeedStateMessage(text = "Cargando publicaciones...")
+                        }
+                        uiState.errorMessage != null && posts.isEmpty() -> {
+                            FeedStateMessage(text = uiState.errorMessage)
+                        }
+                        posts.isEmpty() -> {
+                            FeedStateMessage(text = "No hay publicaciones por ahora.")
+                        }
+                        else -> {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                verticalArrangement = Arrangement.spacedBy(Spacing.S),
+                                contentPadding = PaddingValues(
+                                    start = Spacing.M,
+                                    end = Spacing.M,
+                                    top = Spacing.M,
+                                    bottom = 116.dp
+                                )
+                            ) {
+                                uiState.errorMessage?.let { message ->
+                                    item {
+                                        FeedInlineError(message = message)
+                                    }
+                                }
 
-                            FeedPostCard(
-                                post = post.copy(starsCount = visibleStarCount),
-                                onPostClick = {
-                                    onPostClick(index)
-                                },
-                                onHireClick = {
-                                    onHireClick(index)
-                                },
-                                onCommentClick = {
-                                    onCommentClick(index)
-                                },
-                                onStarClick = {
-                                    onStarClick(index, post.starsCount)
-                                },
-                                onReportClick = {
-                                    onReportClick(index)
-                                },
-                                onAuthorClick = {
-                                    onAuthorClick(post.authorId)
-                                },
-                                isStarClicked = isStarred,
-                                isReported = isReported
-                            )
+                                itemsIndexed(posts) { index, post ->
+                                    val visibleStarCount =
+                                        uiState.starCountByPostIndex[index] ?: post.starsCount
+                                    val isStarred = uiState.starredPostIndexes.contains(index)
+                                    val isReported = uiState.reportedPostIndexes.contains(index)
+
+                                    FeedPostCard(
+                                        post = post.copy(starsCount = visibleStarCount),
+                                        onPostClick = {
+                                            onPostClick(index)
+                                        },
+                                        onHireClick = {
+                                            onHireClick(index)
+                                        },
+                                        onCommentClick = {
+                                            onCommentClick(index)
+                                        },
+                                        onStarClick = {
+                                            onStarClick(index, post.starsCount)
+                                        },
+                                        onReportClick = {
+                                            onReportClick(index)
+                                        },
+                                        onAuthorClick = {
+                                            onAuthorClick(post.authorId)
+                                        },
+                                        isStarClicked = isStarred,
+                                        isReported = isReported
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -197,6 +220,30 @@ fun FeedScreen(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun FeedInlineError(message: String) {
+    Text(
+        text = message,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = Spacing.XS),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.error
+    )
+}
+
+@Composable
+private fun FeedStateMessage(text: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(Spacing.L),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text = text)
     }
 }
 

@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,26 +23,19 @@ import java.util.Locale
 @Composable
 fun CartContent(
     items: List<CartItemUi>,
+    selectedItemIds: Set<Int>,
+    errorMessage: String?,
     isCheckoutLoading: Boolean,
     onRemoveItem: (Int) -> Unit,
-    onCheckoutClick: () -> Unit
+    onItemSelectionChange: (Int, Boolean) -> Unit,
+    onCheckoutClick: (Set<Int>) -> Unit
 ) {
     var expandedItemIds by rememberSaveable { mutableStateOf(emptySet<Int>()) }
-    var selectedItemIds by rememberSaveable {
-        mutableStateOf(items.filter { item -> item.isAvailable }.map { item -> item.id }.toSet())
-    }
     val itemIds = items.map { item -> item.id }.toSet()
-    var knownItemIds by rememberSaveable { mutableStateOf(itemIds) }
-    val availableItemIds = items.filter { item -> item.isAvailable }.map { item -> item.id }.toSet()
     val selectedItems = items.filter { item -> selectedItemIds.contains(item.id) }
 
-    LaunchedEffect(itemIds, availableItemIds) {
-        val newAvailableItemIds = availableItemIds - knownItemIds
-        selectedItemIds = selectedItemIds
-            .intersect(itemIds)
-            .intersect(availableItemIds) + newAvailableItemIds
+    LaunchedEffect(itemIds) {
         expandedItemIds = expandedItemIds.intersect(itemIds)
-        knownItemIds = itemIds
     }
 
     LazyColumn(
@@ -53,6 +48,16 @@ fun CartContent(
         ),
         verticalArrangement = Arrangement.spacedBy(Spacing.M)
     ) {
+        errorMessage?.let { message ->
+            item {
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        }
+
         items(
             items = items,
             key = { item -> item.id }
@@ -62,11 +67,7 @@ fun CartContent(
                 selected = item.isAvailable && selectedItemIds.contains(item.id),
                 onClick = {
                     if (item.isAvailable) {
-                        selectedItemIds = if (selectedItemIds.contains(item.id)) {
-                            selectedItemIds - item.id
-                        } else {
-                            selectedItemIds + item.id
-                        }
+                        onItemSelectionChange(item.id, !selectedItemIds.contains(item.id))
                     }
                 },
                 isExpanded = expandedItemIds.contains(item.id),
@@ -87,7 +88,7 @@ fun CartContent(
                 subtotalCents = selectedItems.sumOf { item -> item.priceCents },
                 isCheckoutLoading = isCheckoutLoading,
                 enabled = selectedItems.isNotEmpty(),
-                onCheckoutClick = onCheckoutClick
+                onCheckoutClick = { onCheckoutClick(selectedItemIds) }
             )
         }
     }

@@ -1,11 +1,15 @@
 package com.mentormindapp.mentormind.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavType
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.mentormindapp.mentormind.data.di.MentorMindAppContainer
 import com.mentormindapp.mentormind.ui.screens.auth.login.LoginRoute
 import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.register.RegisterRoute
 import com.mentormindapp.mentormind.ui.screens.auth.registerFolder.registerRole.RegisterRoleRoute
@@ -19,19 +23,27 @@ import com.mentormindapp.mentormind.ui.screens.profile.ProfileRoute
 import com.mentormindapp.mentormind.ui.screens.publish.PublishRoute
 import com.mentormindapp.mentormind.ui.screens.splash.SplashDestination
 import com.mentormindapp.mentormind.ui.screens.splash.SplashRoute
+import kotlinx.coroutines.launch
 
 @Composable
 fun AppNavGraph(
     navController: NavHostController
 ) {
+    val context = LocalContext.current
+    val appContainer = remember(context) {
+        MentorMindAppContainer.create(context)
+    }
+    val coroutineScope = rememberCoroutineScope()
+
     NavHost(
         navController = navController,
         startDestination = NavRoutes.SPLASH
     ) {
 
         composable(NavRoutes.SPLASH) {
-            // TODO(unfinished): Resolver destino real desde sesión/onboarding persistido.
+            // TODO(unfinished): Leer onboarding completado desde almacenamiento local.
             SplashRoute(
+                authRepository = appContainer.authRepository,
                 onNavigate = { destination ->
                     when (destination) {
                         SplashDestination.Onboarding -> {
@@ -55,7 +67,7 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.ONBOARDING) {
-            // TODO(unfinished): Persistir onboarding completado antes de navegar.
+            // TODO(unfinished): Guardar onboarding completado antes de navegar a login.
             OnboardingScreen(
                 onFinish = {
                     navController.navigate(NavRoutes.LOGIN) {
@@ -66,8 +78,8 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.LOGIN) {
-            // TODO(unfinished): Reemplazar navegación mock por flujo real de autenticación.
             LoginRoute(
+                authRepository = appContainer.authRepository,
                 onLoginClick = {
                     navController.navigate(NavRoutes.FEED) {
                         popUpTo(NavRoutes.LOGIN) { inclusive = true }
@@ -80,8 +92,8 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.REGISTER) {
-            // TODO(unfinished): Conectar registro real contra backend.
             RegisterRoute(
+                authRepository = appContainer.authRepository,
                 onNextStepClick = {
                     navController.navigate(NavRoutes.REGISTER_ROLE)
                 },
@@ -92,7 +104,7 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.REGISTER_ROLE) {
-            // TODO(unfinished): Persistir selección de rol y adjuntos en backend.
+            // TODO(unfinished): Persistir rol y adjuntos cuando exista contrato de completar perfil.
             RegisterRoleRoute(
                 onStudentClick = {
                     // La navegación final se hace con el botón "Continuar".
@@ -109,8 +121,8 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.FEED) {
-            // TODO(unfinished): Conectar feed con datos reales paginados desde backend.
             FeedRoute(
+                postRepository = appContainer.postRepository,
                 onCartClick = {
                     navController.navigate(NavRoutes.CART)
                 },
@@ -130,8 +142,9 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.PUBLISH) {
-            // TODO(unfinished): Conectar comunidad con POST /posts y cursos con POST /courses.
             PublishRoute(
+                courseRepository = appContainer.courseRepository,
+                postRepository = appContainer.postRepository,
                 onBackClick = {
                     navController.popBackStack()
                 },
@@ -159,8 +172,8 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.COURSES) {
-            // TODO(unfinished): Conectar catálogo real con cursos publicados desde backend.
             CoursesRoute(
+                courseRepository = appContainer.courseRepository,
                 onCartClick = {
                     navController.navigate(NavRoutes.CART)
                 },
@@ -197,9 +210,9 @@ fun AppNavGraph(
         ) { backStackEntry ->
             val courseId = backStackEntry.arguments?.getString(NavRoutes.COURSE_ID_ARG).orEmpty()
 
-            // TODO(unfinished): Conectar sala real del curso con endpoints de mensajes.
             MessagesRoute(
                 courseId = courseId,
+                messageRepository = appContainer.messageRepository,
                 onBackClick = {
                     navController.popBackStack()
                 }
@@ -207,8 +220,8 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.CART) {
-            // TODO(unfinished): Conectar carrito real con los endpoints de compra cuando existan.
             CartRoute(
+                cartRepository = appContainer.cartRepository,
                 onBackClick = {
                     navController.popBackStack()
                 },
@@ -233,8 +246,8 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.PROFILE) {
-            // TODO(unfinished): Conectar perfil real con GET /users/me y perfiles públicos.
             ProfileRoute(
+                profileRepository = appContainer.profileRepository,
                 onCartClick = {
                     navController.navigate(NavRoutes.CART)
                 },
@@ -258,8 +271,11 @@ fun AppNavGraph(
                     }
                 },
                 onLogoutClick = {
-                    navController.navigate(NavRoutes.LOGIN) {
-                        popUpTo(NavRoutes.FEED) { inclusive = true }
+                    coroutineScope.launch {
+                        appContainer.authRepository.logout()
+                        navController.navigate(NavRoutes.LOGIN) {
+                            popUpTo(NavRoutes.FEED) { inclusive = true }
+                        }
                     }
                 },
                 onNotificationsClick = {
@@ -269,8 +285,8 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.NOTIFICATIONS) {
-            // TODO(unfinished): Conectar notificaciones con endpoint real.
             NotificationsRoute(
+                notificationRepository = appContainer.notificationRepository,
                 onBackClick = {
                     navController.popBackStack()
                 }

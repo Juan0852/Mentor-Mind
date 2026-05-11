@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.mentormindapp.mentormind.ui.screens.profile.ProfileFriendUi
+import com.mentormindapp.mentormind.ui.screens.profile.ProfileUi
 import com.mentormindapp.mentormind.ui.screens.profile.enums.ProfileRole
 import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
 import com.mentormindapp.mentormind.ui.theme.NeutralWhite
@@ -39,8 +41,15 @@ import com.mentormindapp.mentormind.ui.theme.Spacing
 @Composable
 fun ProfilePublicDialog(
     friend: ProfileFriendUi,
+    publicProfile: ProfileUi? = null,
+    isLoading: Boolean = false,
+    errorMessage: String? = null,
     onDismissRequest: () -> Unit
 ) {
+    val displayName = publicProfile?.username ?: friend.username
+    val displayRole = publicProfile?.role ?: friend.role
+    val displayInitials = publicProfile?.initials ?: friend.initials
+
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -81,14 +90,14 @@ fun ProfilePublicDialog(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = friend.initials,
+                                text = displayInitials,
                                 style = MaterialTheme.typography.headlineLarge,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                         }
 
                         Text(
-                            text = friend.username,
+                            text = displayName,
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -97,7 +106,7 @@ fun ProfilePublicDialog(
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            val roleBadgeColor = when (friend.role) {
+                            val roleBadgeColor = when (displayRole) {
                                 ProfileRole.TEACHER -> MaterialTheme.colorScheme.secondary
                                 ProfileRole.STUDENT -> MaterialTheme.colorScheme.tertiary
                             }
@@ -109,20 +118,20 @@ fun ProfilePublicDialog(
                                     .padding(horizontal = Spacing.S, vertical = Spacing.XXS)
                             ) {
                                 Text(
-                                    text = friend.role.label,
+                                    text = displayRole.label,
                                     style = MaterialTheme.typography.labelMedium,
                                     color = roleBadgeColor
                                 )
                             }
                         }
 
-                        Spacer(modifier = Modifier.weight(1f, fill = false))
-
-                        Text(
-                            text = "Más información próximamente",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        PublicProfileDetails(
+                            publicProfile = publicProfile,
+                            isLoading = isLoading,
+                            errorMessage = errorMessage
                         )
+
+                        Spacer(modifier = Modifier.weight(1f, fill = false))
                     }
 
                     IconButton(
@@ -142,6 +151,93 @@ fun ProfilePublicDialog(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PublicProfileDetails(
+    publicProfile: ProfileUi?,
+    isLoading: Boolean,
+    errorMessage: String?
+) {
+    when {
+        isLoading -> {
+            Text(
+                text = "Cargando perfil...",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        errorMessage != null -> {
+            Text(
+                text = errorMessage,
+                modifier = Modifier.widthIn(max = 280.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+
+        publicProfile != null -> {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Spacing.S)
+            ) {
+                if (!publicProfile.description.isNullOrBlank()) {
+                    Text(
+                        text = publicProfile.description,
+                        modifier = Modifier.widthIn(max = 280.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.M),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    PublicProfileStat(label = "Amigos", value = publicProfile.friendsCount.toString())
+                    PublicProfileStat(label = "Stars", value = publicProfile.starsReceived.toString())
+                    PublicProfileStat(label = "Posts", value = publicProfile.posts.size.toString())
+                }
+
+                if (publicProfile.languages.isNotEmpty()) {
+                    Text(
+                        text = publicProfile.languages.joinToString(separator = " · ") { it.label },
+                        modifier = Modifier.widthIn(max = 280.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
+
+        else -> {
+            Text(
+                text = "Más información próximamente",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun PublicProfileStat(
+    label: String,
+    value: String
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

@@ -14,5 +14,6 @@ data class CartItemUi(
     val technologyText: String,
     @param:DrawableRes val technologyIconRes: Int,
     val isAvailable: Boolean = true,
+    val isSelected: Boolean = true,
     val availabilityLabel: String? = null
 )
