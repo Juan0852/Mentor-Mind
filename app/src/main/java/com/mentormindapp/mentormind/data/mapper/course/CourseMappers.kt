@@ -30,13 +30,13 @@ fun CourseSummaryResponseDto.toDomain(): Course {
     return Course(
         id = id,
         title = title,
-        description = description,
+        description = description ?: "",
         imageUrl = imageUrl,
         price = price,
-        maxParticipants = maxParticipants,
+        maxParticipants = maxParticipants ?: 0,
         currentParticipants = currentParticipants,
         teacher = teacher.toDomain(),
-        status = status.toCourseStatus(currentParticipants, maxParticipants),
+        status = status.toCourseStatus(currentParticipants, maxParticipants ?: 0),
         classes = emptyList(),
         nextClass = nextClass?.toDomain()
     )
