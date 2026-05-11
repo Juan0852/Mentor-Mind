@@ -19,5 +19,9 @@ enum class ProfileErrorType(
     Deactivated(
         title = "Cuenta desactivada",
         message = "Esta cuenta no puede mostrarse como un perfil normal."
+    ),
+    Unknown(
+        title = "No se pudo cargar el perfil",
+        message = "Intenta nuevamente en un momento."
     )
 }

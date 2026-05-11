@@ -248,8 +248,8 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.PROFILE) {
-            // TODO(unfinished): Conectar perfil real con GET /users/me y perfiles públicos.
             ProfileRoute(
+                profileRepository = appContainer.profileRepository,
                 onCartClick = {
                     navController.navigate(NavRoutes.CART)
                 },

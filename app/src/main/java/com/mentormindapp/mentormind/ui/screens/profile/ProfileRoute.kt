@@ -5,10 +5,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.mentormindapp.mentormind.domain.repository.ProfileRepository
 import com.mentormindapp.mentormind.ui.screens.profile.enums.ProfileErrorType
 
 @Composable
 fun ProfileRoute(
+    profileRepository: ProfileRepository,
     onCartClick: () -> Unit = {},
     onCoursesClick: () -> Unit = {},
     onHomeClick: () -> Unit = {},
@@ -19,7 +21,9 @@ fun ProfileRoute(
     onUnauthorized: () -> Unit = {},
     onLogoutClick: () -> Unit = {}
 ) {
-    val viewModel: ProfileViewModel = viewModel()
+    val viewModel: ProfileViewModel = viewModel(
+        factory = ProfileViewModel.factory(profileRepository)
+    )
     val uiState by viewModel.uiState.collectAsState()
 
     LaunchedEffect(uiState.errorType) {
