@@ -1,10 +1,13 @@
 package com.mentormindapp.mentormind.data.remote.api
 
+import com.mentormindapp.mentormind.data.remote.dto.common.ApiMessageResponseDto
+import com.mentormindapp.mentormind.data.remote.dto.common.PageDto
 import com.mentormindapp.mentormind.data.remote.dto.course.CourseResponseDto
 import com.mentormindapp.mentormind.data.remote.dto.course.CourseSummaryResponseDto
 import com.mentormindapp.mentormind.data.remote.dto.course.CreateCourseRequestDto
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
@@ -16,7 +19,7 @@ interface CourseApi {
     suspend fun getCourses(
         @Query("page") page: Int? = null,
         @Query("size") size: Int? = null
-    ): Response<List<CourseSummaryResponseDto>>
+    ): Response<PageDto<CourseSummaryResponseDto>>
 
     @GET("courses/{courseId}")
     suspend fun getCourse(
@@ -28,8 +31,21 @@ interface CourseApi {
         @Body request: CreateCourseRequestDto
     ): Response<CourseResponseDto>
 
-    @POST("courses/{courseId}/enrollments")
+    @POST("courses/{courseId}/enroll")
     suspend fun enrollCourse(
         @Path("courseId") courseId: Long
     ): Response<CourseResponseDto>
+
+    @DELETE("courses/{courseId}/enroll")
+    suspend fun unenrollCourse(
+        @Path("courseId") courseId: Long
+    ): Response<ApiMessageResponseDto>
+
+    @GET("courses/me/enrollments")
+    suspend fun getMyEnrollments(): Response<List<CourseResponseDto>>
+
+    @GET("courses/teacher/{teacherId}")
+    suspend fun getTeacherCourses(
+        @Path("teacherId") teacherId: Long
+    ): Response<List<CourseSummaryResponseDto>>
 }
