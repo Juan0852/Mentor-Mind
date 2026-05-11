@@ -28,16 +28,20 @@ class RemoteAuthRepository(
     }
 
     override suspend fun register(
-        fullName: String,
+        username: String,
         email: String,
-        password: String
+        password: String,
+        rol: String?,
+        programmingLanguages: List<String>?
     ): AppResult<AuthSession> {
         val response = safeNetworkCall {
             authApi.register(
                 RegisterRequestDto(
-                    fullName = fullName,
+                    username = username,
                     email = email,
-                    password = password
+                    password = password,
+                    rol = rol,
+                    programmingLanguages = programmingLanguages
                 )
             )
         }

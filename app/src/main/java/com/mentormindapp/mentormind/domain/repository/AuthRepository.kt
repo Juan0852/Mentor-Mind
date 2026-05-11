@@ -8,6 +8,12 @@ interface AuthRepository {
     val session: Flow<AuthSession?>
 
     suspend fun login(email: String, password: String): AppResult<AuthSession>
-    suspend fun register(fullName: String, email: String, password: String): AppResult<AuthSession>
+    suspend fun register(
+        username: String,
+        email: String,
+        password: String,
+        rol: String? = null,
+        programmingLanguages: List<String>? = null
+    ): AppResult<AuthSession>
     suspend fun logout()
 }
