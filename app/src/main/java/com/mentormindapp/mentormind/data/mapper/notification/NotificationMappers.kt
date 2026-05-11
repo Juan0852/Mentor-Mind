@@ -1,7 +1,6 @@
 package com.mentormindapp.mentormind.data.mapper.notification
 
 import com.mentormindapp.mentormind.data.remote.dto.notification.NotificationResponseDto
-import com.mentormindapp.mentormind.data.remote.dto.notification.RelatedResourceResponseDto
 import com.mentormindapp.mentormind.domain.model.Notification
 import com.mentormindapp.mentormind.domain.model.NotificationType
 import com.mentormindapp.mentormind.domain.model.RelatedResource
@@ -13,16 +12,14 @@ fun NotificationResponseDto.toDomain(): Notification {
         title = title,
         body = body,
         type = type.toNotificationType(),
-        relatedResource = relatedResource?.toDomain(),
+        relatedResource = referenceId?.let { refId ->
+            RelatedResource(
+                id = refId.toString(),
+                type = type.toRelatedResourceType()
+            )
+        },
         isRead = isRead,
         createdAt = createdAt
-    )
-}
-
-fun RelatedResourceResponseDto.toDomain(): RelatedResource {
-    return RelatedResource(
-        id = id,
-        type = type.toRelatedResourceType()
     )
 }
 
@@ -40,7 +37,9 @@ fun String?.toNotificationType(): NotificationType {
 fun String?.toRelatedResourceType(): RelatedResourceType {
     return when (this?.uppercase()) {
         "COURSE" -> RelatedResourceType.COURSE
+        "COURSE_ENROLLMENT" -> RelatedResourceType.COURSE
         "COURSE_ROOM", "MESSAGE_ROOM" -> RelatedResourceType.COURSE_ROOM
+        "FRIEND_REQUEST" -> RelatedResourceType.USER
         "USER", "PROFILE" -> RelatedResourceType.USER
         else -> RelatedResourceType.POST
     }

@@ -4,8 +4,8 @@ import com.mentormindapp.mentormind.domain.model.AppResult
 import com.mentormindapp.mentormind.domain.model.Notification
 
 interface NotificationRepository {
-    suspend fun getNotifications(): AppResult<List<Notification>>
+    suspend fun getNotifications(page: Int? = null, size: Int? = null): AppResult<List<Notification>>
     suspend fun getUnreadCount(): AppResult<Int>
-    suspend fun markNotificationRead(notificationId: Long, isRead: Boolean = true): AppResult<Notification>
-    suspend fun markAllNotificationsRead(): AppResult<List<Notification>>
+    suspend fun markNotificationRead(notificationId: Long): AppResult<Unit>
+    suspend fun markAllNotificationsRead(): AppResult<Unit>
 }
