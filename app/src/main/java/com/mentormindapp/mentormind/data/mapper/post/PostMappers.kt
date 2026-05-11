@@ -17,14 +17,14 @@ fun PostResponseDto.toDomain(): Post {
         type = postType.toPostType(),
         category = category.toPostCategory(),
         title = title,
-        body = body,
+        body = description,
         imageUrl = imageUrl,
         course = course?.toDomain(),
         commentsCount = commentsCount,
         starsCount = starsCount,
-        isStarredByMe = isStarredByMe,
+        isStarredByMe = false,
         createdAt = createdAt,
-        comments = comments.map { it.toDomain() }
+        comments = emptyList()
     )
 }
 
@@ -35,12 +35,12 @@ fun PostSummaryResponseDto.toDomain(): Post {
         type = postType.toPostType(),
         category = category.toPostCategory(),
         title = title,
-        body = body,
+        body = description,
         imageUrl = imageUrl,
-        course = null,
+        course = course?.toDomain(),
         commentsCount = commentsCount,
         starsCount = starsCount,
-        isStarredByMe = isStarredByMe,
+        isStarredByMe = false,
         createdAt = createdAt
     )
 }
@@ -48,8 +48,9 @@ fun PostSummaryResponseDto.toDomain(): Post {
 fun PostCommentResponseDto.toDomain(): PostComment {
     return PostComment(
         id = id,
+        postId = postId,
         author = author.toDomain(),
-        body = body,
+        body = content,
         createdAt = createdAt
     )
 }

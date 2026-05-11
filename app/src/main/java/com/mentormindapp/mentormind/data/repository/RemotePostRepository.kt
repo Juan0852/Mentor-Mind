@@ -3,6 +3,7 @@ package com.mentormindapp.mentormind.data.repository
 import com.mentormindapp.mentormind.data.mapper.post.toDomain
 import com.mentormindapp.mentormind.data.mapper.post.toRemoteValue
 import com.mentormindapp.mentormind.data.remote.api.PostApi
+import com.mentormindapp.mentormind.data.remote.dto.post.CreatePostReportRequestDto
 import com.mentormindapp.mentormind.data.remote.dto.post.CreatePostRequestDto
 import com.mentormindapp.mentormind.data.remote.dto.post.PostCommentRequestDto
 import com.mentormindapp.mentormind.data.remote.dto.post.UpdatePostRequestDto
@@ -20,7 +21,7 @@ class RemotePostRepository(
 
     override suspend fun getPosts(filter: String?, page: Int?, size: Int?): AppResult<List<Post>> {
         return safeNetworkCall { postApi.getPosts(filter = filter, page = page, size = size) }
-            .map { posts -> posts.map { it.toDomain() } }
+            .map { pageDto -> pageDto.content.map { it.toDomain() } }
     }
 
     override suspend fun getPost(postId: Long): AppResult<Post> {
@@ -36,10 +37,11 @@ class RemotePostRepository(
         return safeNetworkCall {
             postApi.createPost(
                 CreatePostRequestDto(
-                    title = title,
-                    body = body,
+                    title = title ?: "",
+                    description = body,
                     imageUrl = imageUrl,
-                    category = category.toRemoteValue()
+                    category = category.toRemoteValue(),
+                    postType = "COMMUNITY_POST"
                 )
             )
         }.map { it.toDomain() }
@@ -57,7 +59,7 @@ class RemotePostRepository(
                 postId = postId,
                 request = UpdatePostRequestDto(
                     title = title,
-                    body = body,
+                    description = body,
                     imageUrl = imageUrl,
                     category = category?.toRemoteValue()
                 )
@@ -66,12 +68,12 @@ class RemotePostRepository(
     }
 
     override suspend fun deletePost(postId: Long): AppResult<Unit> {
-        return safeEmptyNetworkCall { postApi.deletePost(postId) }
+        return safeNetworkCall { postApi.deletePost(postId) }.map { }
     }
 
     override suspend fun createComment(postId: Long, body: String): AppResult<Post> {
         return when (val result = safeNetworkCall {
-            postApi.createComment(postId = postId, request = PostCommentRequestDto(body = body))
+            postApi.createComment(postId = postId, request = PostCommentRequestDto(content = body))
         }) {
             is AppResult.Error -> result
             is AppResult.Success -> getPost(postId)
@@ -79,19 +81,21 @@ class RemotePostRepository(
     }
 
     override suspend fun starPost(postId: Long): AppResult<Post> {
-        return safeNetworkCall { postApi.starPost(postId) }.map { it.toDomain() }
+        return safeNetworkCall { postApi.starPost(postId) }.let { getPost(postId) }
     }
 
     override suspend fun unstarPost(postId: Long): AppResult<Post> {
-        return safeNetworkCall { postApi.unstarPost(postId) }.map { it.toDomain() }
+        return getPost(postId)
     }
 
-    override suspend fun reportPost(postId: Long): AppResult<Unit> {
-        return safeEmptyNetworkCall { postApi.reportPost(postId) }
+    override suspend fun reportPost(postId: Long, reason: String, details: String?): AppResult<Unit> {
+        return safeNetworkCall {
+            postApi.reportPost(postId, CreatePostReportRequestDto(reason = reason, details = details))
+        }.map { }
     }
 
     override suspend fun getPostsByUser(userId: Long): AppResult<List<Post>> {
-        return safeNetworkCall { postApi.getPostsByUser(userId) }
+        return safeNetworkCall { postApi.getPostsByAuthor(userId) }
             .map { posts -> posts.map { it.toDomain() } }
     }
 }
