@@ -95,17 +95,61 @@ class ProfileViewModel(
     }
 
     fun onFriendClick(friendId: Long) {
+        if (isUsingSeederFallback) {
+            _uiState.update { state ->
+                state.copy(
+                    selectedFriendId = friendId,
+                    selectedPublicProfile = null,
+                    isPublicProfileLoading = false,
+                    publicProfileError = null,
+                    isFriendsDialogVisible = false
+                )
+            }
+            return
+        }
+
         _uiState.update { state ->
             state.copy(
                 selectedFriendId = friendId,
+                selectedPublicProfile = null,
+                isPublicProfileLoading = true,
+                publicProfileError = null,
                 isFriendsDialogVisible = false
             )
+        }
+
+        viewModelScope.launch {
+            when (val result = profileRepository.getPublicProfile(friendId)) {
+                is AppResult.Success -> {
+                    _uiState.update { state ->
+                        state.copy(
+                            selectedPublicProfile = result.data.toProfileUi(),
+                            isPublicProfileLoading = false,
+                            publicProfileError = null
+                        )
+                    }
+                }
+
+                is AppResult.Error -> {
+                    _uiState.update { state ->
+                        state.copy(
+                            isPublicProfileLoading = false,
+                            publicProfileError = result.error.toProfileDialogMessage()
+                        )
+                    }
+                }
+            }
         }
     }
 
     fun onPublicProfileDismissed() {
         _uiState.update { state ->
-            state.copy(selectedFriendId = null)
+            state.copy(
+                selectedFriendId = null,
+                selectedPublicProfile = null,
+                isPublicProfileLoading = false,
+                publicProfileError = null
+            )
         }
     }
 
@@ -285,6 +329,17 @@ class ProfileViewModel(
             is AppError.Validation -> message ?: "Revisa los datos del perfil."
             is AppError.Server -> message ?: "Error del servidor al actualizar perfil."
             is AppError.Unknown -> message ?: "No se pudo actualizar el perfil."
+        }
+    }
+
+    private fun AppError.toProfileDialogMessage(): String {
+        return when (this) {
+            AppError.Network -> "No se pudo conectar con el servidor."
+            AppError.Unauthorized -> "Tu sesión expiró. Inicia sesión de nuevo."
+            AppError.EmptyBody -> "El servidor no devolvió el perfil."
+            is AppError.Validation -> message ?: "No se pudo abrir este perfil."
+            is AppError.Server -> message ?: "Error del servidor al cargar perfil."
+            is AppError.Unknown -> message ?: "No se pudo cargar este perfil."
         }
     }
 

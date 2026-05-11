@@ -128,6 +128,9 @@ fun ProfileScreen(
                 if (friend != null) {
                     ProfilePublicDialog(
                         friend = friend,
+                        publicProfile = uiState.selectedPublicProfile,
+                        isLoading = uiState.isPublicProfileLoading,
+                        errorMessage = uiState.publicProfileError,
                         onDismissRequest = onDismissPublicProfile
                     )
                 }

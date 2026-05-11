@@ -19,7 +19,10 @@ data class ProfileUiState(
     val originalEditProfileImageUrl: String = "",
     val editProfileImageCrop: ImageCropUiModel = ImageCropUiModel.Default,
     val originalEditProfileImageCrop: ImageCropUiModel = ImageCropUiModel.Default,
-    val selectedFriendId: Long? = null
+    val selectedFriendId: Long? = null,
+    val selectedPublicProfile: ProfileUi? = null,
+    val isPublicProfileLoading: Boolean = false,
+    val publicProfileError: String? = null
 )
 
 data class ProfileUi(
