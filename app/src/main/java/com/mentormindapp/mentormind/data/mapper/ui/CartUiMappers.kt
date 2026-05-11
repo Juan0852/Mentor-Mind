@@ -18,6 +18,7 @@ fun CartItem.toCartItemUi(): CartItemUi {
         technologyText = technology,
         technologyIconRes = UiFallbackResources.technologyIcon(technology),
         isAvailable = course.status != CourseStatus.FULL,
+        isSelected = isSelected,
         availabilityLabel = if (course.status == CourseStatus.FULL) "Cupos agotados" else "Disponible"
     )
 }

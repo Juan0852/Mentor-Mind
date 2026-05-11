@@ -3,10 +3,12 @@ package com.mentormindapp.mentormind.ui.screens.cart
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -24,8 +26,9 @@ fun CartScreen(
     uiState: CartUiState,
     onBackClick: () -> Unit = {},
     onRemoveItem: (Int) -> Unit = {},
+    onItemSelectionChange: (Int, Boolean) -> Unit = { _, _ -> },
     onClearCart: () -> Unit = {},
-    onCheckoutClick: () -> Unit = {},
+    onCheckoutClick: (Set<Int>) -> Unit = {},
     onCoursesClick: () -> Unit = {},
     onHomeClick: () -> Unit = {},
     onCreatePostClick: () -> Unit = {},
@@ -56,7 +59,14 @@ fun CartScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            if (uiState.items.isEmpty()) {
+            if (uiState.isLoading && uiState.items.isEmpty()) {
+                Text(
+                    modifier = Modifier.align(Alignment.Center),
+                    text = "Cargando carrito...",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            } else if (uiState.items.isEmpty()) {
                 CartEmptyState(
                     modifier = Modifier
                         .fillMaxSize()
@@ -66,8 +76,10 @@ fun CartScreen(
             } else {
                 CartContent(
                     items = uiState.items,
+                    selectedItemIds = uiState.selectedItemIds,
                     isCheckoutLoading = uiState.isCheckoutLoading,
                     onRemoveItem = onRemoveItem,
+                    onItemSelectionChange = onItemSelectionChange,
                     onCheckoutClick = onCheckoutClick
                 )
             }

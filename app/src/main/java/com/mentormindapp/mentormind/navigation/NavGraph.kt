@@ -222,8 +222,8 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.CART) {
-            // TODO(unfinished): Conectar carrito real con los endpoints de compra cuando existan.
             CartRoute(
+                cartRepository = appContainer.cartRepository,
                 onBackClick = {
                     navController.popBackStack()
                 },
