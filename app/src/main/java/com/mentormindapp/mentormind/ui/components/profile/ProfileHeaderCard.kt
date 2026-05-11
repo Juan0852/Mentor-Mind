@@ -37,16 +37,18 @@ fun ProfileHeaderCard(
             modifier = Modifier.padding(Spacing.M),
             verticalArrangement = Arrangement.spacedBy(Spacing.S)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
-            ) {
-                Text(
-                    text = "Editar perfil",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable(onClick = onEditProfileClick)
-                )
+            if (profile.isOwnProfile) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    Text(
+                        text = "Editar perfil",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.clickable(onClick = onEditProfileClick)
+                    )
+                }
             }
 
             Row(

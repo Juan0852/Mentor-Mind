@@ -20,7 +20,8 @@ object NavDestinations {
     // Pantallas en las que TopBar debe mostrar botón de regreso.
     val topBarBackButtonScreens = setOf(
         NavRoutes.PUBLISH,
-        NavRoutes.CART
+        NavRoutes.CART,
+        NavRoutes.PUBLIC_PROFILE
     )
 
     // Pantallas en las que se muestra acción de carrito en TopBar.

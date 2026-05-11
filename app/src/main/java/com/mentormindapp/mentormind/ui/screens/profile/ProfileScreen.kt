@@ -50,6 +50,7 @@ fun ProfileScreen(
     onEditProfileClick: () -> Unit = {},
     onViewAllFriendsClick: () -> Unit = {},
     onDismissFriendsDialog: () -> Unit = {},
+    onFriendClick: (Long) -> Unit = {},
     onDismissEditProfileDialog: () -> Unit = {},
     onEditUsernameChanged: (String) -> Unit = {},
     onEditProfileImageClick: () -> Unit = {},
@@ -90,6 +91,7 @@ fun ProfileScreen(
                     isOwnProfile = profile.isOwnProfile,
                     onEditProfileClick = onEditProfileClick,
                     onViewAllFriendsClick = onViewAllFriendsClick,
+                    onFriendClick = onFriendClick,
                     onLogoutClick = onLogoutClick
                 )
                 else -> Unit
@@ -98,7 +100,8 @@ fun ProfileScreen(
             if (uiState.isFriendsDialogVisible && profile != null) {
                 ProfileFriendsDialog(
                     friends = profile.friends,
-                    onDismissRequest = onDismissFriendsDialog
+                    onDismissRequest = onDismissFriendsDialog,
+                    onFriendClick = onFriendClick
                 )
             }
 
@@ -156,6 +159,7 @@ private fun ProfileContent(
     isOwnProfile: Boolean,
     onEditProfileClick: () -> Unit,
     onViewAllFriendsClick: () -> Unit,
+    onFriendClick: (Long) -> Unit,
     onLogoutClick: () -> Unit
 ) {
     LazyColumn(
@@ -194,7 +198,8 @@ private fun ProfileContent(
         item {
             ProfileFriendsSection(
                 friends = profile.friends,
-                onViewAllClick = onViewAllFriendsClick
+                onViewAllClick = onViewAllFriendsClick,
+                onFriendClick = onFriendClick
             )
         }
 

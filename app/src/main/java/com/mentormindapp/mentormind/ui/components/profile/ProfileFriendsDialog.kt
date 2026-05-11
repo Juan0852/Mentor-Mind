@@ -2,6 +2,7 @@ package com.mentormindapp.mentormind.ui.components.profile
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,7 +34,8 @@ import com.mentormindapp.mentormind.ui.theme.Spacing
 @Composable
 fun ProfileFriendsDialog(
     friends: List<ProfileFriendUi>,
-    onDismissRequest: () -> Unit
+    onDismissRequest: () -> Unit,
+    onFriendClick: (Long) -> Unit = {}
 ) {
     Dialog(onDismissRequest = onDismissRequest) {
         Card(
@@ -60,7 +62,13 @@ fun ProfileFriendsDialog(
                         verticalArrangement = Arrangement.spacedBy(Spacing.S)
                     ) {
                         items(friends, key = { friend -> friend.id }) { friend ->
-                            FriendDialogRow(friend = friend)
+                            FriendDialogRow(
+                                friend = friend,
+                                onClick = {
+                                    onFriendClick(friend.id)
+                                    onDismissRequest()
+                                }
+                            )
                         }
                     }
                 }
@@ -82,9 +90,14 @@ fun ProfileFriendsDialog(
 }
 
 @Composable
-private fun FriendDialogRow(friend: ProfileFriendUi) {
+private fun FriendDialogRow(
+    friend: ProfileFriendUi,
+    onClick: () -> Unit = {}
+) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.S)
     ) {

@@ -30,7 +30,8 @@ import com.mentormindapp.mentormind.ui.theme.Spacing
 @Composable
 fun ProfileFriendsSection(
     friends: List<ProfileFriendUi>,
-    onViewAllClick: () -> Unit
+    onViewAllClick: () -> Unit,
+    onFriendClick: (Long) -> Unit = {}
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -67,7 +68,10 @@ fun ProfileFriendsSection(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.S)
                 ) {
                     items(friends.take(6), key = { friend -> friend.id }) { friend ->
-                        ProfileFriendPreviewItem(friend = friend)
+                        ProfileFriendPreviewItem(
+                            friend = friend,
+                            onClick = { onFriendClick(friend.id) }
+                        )
                     }
                 }
             }
@@ -76,9 +80,14 @@ fun ProfileFriendsSection(
 }
 
 @Composable
-private fun ProfileFriendPreviewItem(friend: ProfileFriendUi) {
+private fun ProfileFriendPreviewItem(
+    friend: ProfileFriendUi,
+    onClick: () -> Unit = {}
+) {
     Column(
-        modifier = Modifier.size(width = 76.dp, height = 98.dp),
+        modifier = Modifier
+            .size(width = 76.dp, height = 98.dp)
+            .clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.XS)
     ) {
