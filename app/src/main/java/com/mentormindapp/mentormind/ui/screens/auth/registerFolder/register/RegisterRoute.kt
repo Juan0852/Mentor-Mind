@@ -36,7 +36,7 @@ fun RegisterRoute(
     RegisterScreen(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
-        onFullNameChanged = viewModel::onFullNameChanged,
+        onUsernameChanged = viewModel::onUsernameChanged,
         onEmailChanged = viewModel::onEmailChanged,
         onPasswordChanged = viewModel::onPasswordChanged,
         onConfirmPasswordChanged = viewModel::onConfirmPasswordChanged,

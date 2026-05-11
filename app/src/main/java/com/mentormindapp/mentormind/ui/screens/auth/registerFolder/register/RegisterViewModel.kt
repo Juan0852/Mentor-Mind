@@ -25,15 +25,15 @@ class RegisterViewModel(
     private val _events = MutableSharedFlow<RegisterUiEvent>()
     val events = _events.asSharedFlow()
 
-    fun onFullNameChanged(fullName: String) {
+    fun onUsernameChanged(username: String) {
         _uiState.update { state ->
-            val touched = state.form.isFullNameTouched || fullName.isNotEmpty()
+            val touched = state.form.isUsernameTouched || username.isNotEmpty()
             val shouldShowError = touched || state.form.hasSubmitted
             state.copy(
                 form = state.form.copy(
-                    fullName = fullName,
-                    isFullNameTouched = touched,
-                    fullNameError = if (shouldShowError) validateFullName(fullName) else null
+                    username = username,
+                    isUsernameTouched = touched,
+                    usernameError = if (shouldShowError) validateUsername(username) else null
                 )
             )
         }
@@ -95,11 +95,11 @@ class RegisterViewModel(
 
     fun onRegisterClicked() {
         val form = _uiState.value.form
-        val fullNameError = validateFullName(form.fullName)
+        val usernameError = validateUsername(form.username)
         val emailError = validateEmail(form.email)
         val passwordError = validatePassword(form.password)
         val confirmPasswordError = validateConfirmPassword(form.confirmPassword, form.password)
-        val isValid = fullNameError == null &&
+        val isValid = usernameError == null &&
             emailError == null &&
             passwordError == null &&
             confirmPasswordError == null
@@ -109,11 +109,11 @@ class RegisterViewModel(
                 isLoading = isValid,
                 form = state.form.copy(
                     hasSubmitted = true,
-                    isFullNameTouched = true,
+                    isUsernameTouched = true,
                     isEmailTouched = true,
                     isPasswordTouched = true,
                     isConfirmPasswordTouched = true,
-                    fullNameError = fullNameError,
+                    usernameError = usernameError,
                     emailError = emailError,
                     passwordError = passwordError,
                     confirmPasswordError = confirmPasswordError
@@ -129,7 +129,7 @@ class RegisterViewModel(
         }
 
         viewModelScope.launch {
-            when (val result = authRepository.register(form.fullName, form.email, form.password)) {
+            when (val result = authRepository.register(form.username, form.email, form.password)) {
                 is AppResult.Success -> _events.emit(RegisterUiEvent.NavigateNextStep)
                 is AppResult.Error -> {
                     _uiState.update { state -> state.copy(isLoading = false) }
@@ -151,9 +151,9 @@ class RegisterViewModel(
         }
     }
 
-    private fun validateFullName(fullName: String): String? {
-        if (fullName.isBlank()) return "El nombre es obligatorio"
-        if (fullName.length < 3) return "El nombre debe tener al menos 3 caracteres"
+    private fun validateUsername(username: String): String? {
+        if (username.isBlank()) return "El nombre de usuario es obligatorio"
+        if (username.length < 3) return "El nombre de usuario debe tener al menos 3 caracteres"
         return null
     }
 

@@ -7,7 +7,7 @@ object RegisterSeeders {
     val idle = RegisterUiState()
     val filled = RegisterUiState(
         form = RegisterFormState(
-            fullName = "CuentaEjemplo",
+            username = "CuentaEjemplo",
             email = "cuenta@mentormind.com",
             password = "Password123!",
             confirmPassword = "Password123!"
