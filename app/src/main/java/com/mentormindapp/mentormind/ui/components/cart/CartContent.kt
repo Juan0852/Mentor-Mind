@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,6 +24,7 @@ import java.util.Locale
 fun CartContent(
     items: List<CartItemUi>,
     selectedItemIds: Set<Int>,
+    errorMessage: String?,
     isCheckoutLoading: Boolean,
     onRemoveItem: (Int) -> Unit,
     onItemSelectionChange: (Int, Boolean) -> Unit,
@@ -45,6 +48,16 @@ fun CartContent(
         ),
         verticalArrangement = Arrangement.spacedBy(Spacing.M)
     ) {
+        errorMessage?.let { message ->
+            item {
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        }
+
         items(
             items = items,
             key = { item -> item.id }

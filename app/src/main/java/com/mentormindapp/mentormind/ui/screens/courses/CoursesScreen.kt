@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -73,6 +74,12 @@ fun CoursesScreen(
                         ),
                         verticalArrangement = Arrangement.spacedBy(Spacing.S)
                     ) {
+                        uiState.errorMessage?.let { message ->
+                            item {
+                                CoursesInlineError(message = message)
+                            }
+                        }
+
                         items(
                             items = uiState.courses,
                             key = { course -> course.id }
@@ -118,6 +125,18 @@ fun CoursesScreen(
             )
         }
     }
+}
+
+@Composable
+private fun CoursesInlineError(message: String) {
+    Text(
+        text = message,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = Spacing.XS),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.error
+    )
 }
 
 @Composable

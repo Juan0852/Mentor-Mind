@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import com.mentormindapp.mentormind.R
@@ -122,6 +123,12 @@ fun FeedScreen(
                                     bottom = 116.dp
                                 )
                             ) {
+                                uiState.errorMessage?.let { message ->
+                                    item {
+                                        FeedInlineError(message = message)
+                                    }
+                                }
+
                                 itemsIndexed(posts) { index, post ->
                                     val visibleStarCount =
                                         uiState.starCountByPostIndex[index] ?: post.starsCount
@@ -214,6 +221,18 @@ fun FeedScreen(
             }
         }
     }
+}
+
+@Composable
+private fun FeedInlineError(message: String) {
+    Text(
+        text = message,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = Spacing.XS),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.error
+    )
 }
 
 @Composable

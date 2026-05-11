@@ -77,6 +77,7 @@ fun CartScreen(
                 CartContent(
                     items = uiState.items,
                     selectedItemIds = uiState.selectedItemIds,
+                    errorMessage = uiState.errorMessage,
                     isCheckoutLoading = uiState.isCheckoutLoading,
                     onRemoveItem = onRemoveItem,
                     onItemSelectionChange = onItemSelectionChange,
