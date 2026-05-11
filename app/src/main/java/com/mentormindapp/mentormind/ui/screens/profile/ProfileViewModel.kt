@@ -92,6 +92,21 @@ class ProfileViewModel : ViewModel() {
         }
     }
 
+    fun onFriendClick(friendId: Long) {
+        _uiState.update { state ->
+            state.copy(
+                selectedFriendId = friendId,
+                isFriendsDialogVisible = false
+            )
+        }
+    }
+
+    fun onPublicProfileDismissed() {
+        _uiState.update { state ->
+            state.copy(selectedFriendId = null)
+        }
+    }
+
     fun onEditProfileClicked() {
         _uiState.update { state ->
             val profile = state.profile ?: return@update state

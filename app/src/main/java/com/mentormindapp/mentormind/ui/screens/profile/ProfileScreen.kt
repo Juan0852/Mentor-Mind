@@ -29,6 +29,7 @@ import com.mentormindapp.mentormind.ui.components.profile.ProfileLanguagesCard
 import com.mentormindapp.mentormind.ui.components.profile.ProfileLoadingSkeleton
 import com.mentormindapp.mentormind.ui.components.profile.ProfileMedalProgressCard
 import com.mentormindapp.mentormind.ui.components.profile.ProfilePostSummaryCard
+import com.mentormindapp.mentormind.ui.components.profile.ProfilePublicDialog
 import com.mentormindapp.mentormind.ui.components.profile.ProfileRoleHighlightsCard
 import com.mentormindapp.mentormind.ui.components.profile.ProfileStatsCard
 import com.mentormindapp.mentormind.ui.components.topBar.AppTopBar
@@ -51,6 +52,7 @@ fun ProfileScreen(
     onViewAllFriendsClick: () -> Unit = {},
     onDismissFriendsDialog: () -> Unit = {},
     onFriendClick: (Long) -> Unit = {},
+    onDismissPublicProfile: () -> Unit = {},
     onDismissEditProfileDialog: () -> Unit = {},
     onEditUsernameChanged: (String) -> Unit = {},
     onEditProfileImageClick: () -> Unit = {},
@@ -119,6 +121,16 @@ fun ProfileScreen(
                     onDismissRequest = onDismissEditProfileDialog,
                     onSaveClick = onSaveProfileChanges
                 )
+            }
+
+            if (uiState.selectedFriendId != null && profile != null) {
+                val friend = profile.friends.find { it.id == uiState.selectedFriendId }
+                if (friend != null) {
+                    ProfilePublicDialog(
+                        friend = friend,
+                        onDismissRequest = onDismissPublicProfile
+                    )
+                }
             }
 
             BottomNavFourActionsPanel(

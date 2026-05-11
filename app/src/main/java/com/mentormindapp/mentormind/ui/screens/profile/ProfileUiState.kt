@@ -18,7 +18,8 @@ data class ProfileUiState(
     val originalEditUsername: String = "",
     val originalEditProfileImageUrl: String = "",
     val editProfileImageCrop: ImageCropUiModel = ImageCropUiModel.Default,
-    val originalEditProfileImageCrop: ImageCropUiModel = ImageCropUiModel.Default
+    val originalEditProfileImageCrop: ImageCropUiModel = ImageCropUiModel.Default,
+    val selectedFriendId: Long? = null
 )
 
 data class ProfileUi(

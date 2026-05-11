@@ -19,9 +19,13 @@ import com.mentormindapp.mentormind.ui.components.bottomBar.BottomNavFourActions
 import com.mentormindapp.mentormind.ui.components.bottomBar.CutoutButton
 import com.mentormindapp.mentormind.ui.components.feedFilter.FeedFilter
 import com.mentormindapp.mentormind.ui.components.feedFilter.FeedFilterTabs
+import com.mentormindapp.mentormind.ui.components.feedPostCard.FeedAuthorRole
 import com.mentormindapp.mentormind.ui.components.feedPostCard.FeedPostCard
 import com.mentormindapp.mentormind.ui.components.feedPostCard.FeedPostLightbox
 import com.mentormindapp.mentormind.ui.components.feedPostCard.FeedPostUi
+import com.mentormindapp.mentormind.ui.components.profile.ProfilePublicDialog
+import com.mentormindapp.mentormind.ui.screens.profile.ProfileFriendUi
+import com.mentormindapp.mentormind.ui.screens.profile.enums.ProfileRole
 import com.mentormindapp.mentormind.ui.screens.feed.seeders.FeedSeeders
 import com.mentormindapp.mentormind.ui.components.topBar.AppTopBar
 import com.mentormindapp.mentormind.ui.theme.MentorMindTheme
@@ -44,12 +48,26 @@ fun FeedScreen(
     onCommentClick: (Int) -> Unit = {},
     onCommentSubmit: (Int, String) -> Unit = { _, _ -> },
     onStarClick: (Int, Int) -> Unit = { _, _ -> },
-    onReportClick: (Int) -> Unit = {}
+    onReportClick: (Int) -> Unit = {},
+    onAuthorClick: (Long) -> Unit = {},
+    onAuthorProfileDismiss: () -> Unit = {}
 ) {
     val filters = FeedFilter.entries.toList()
     val selectedPostIndex = uiState.selectedPostIndex
     val selectedPost = selectedPostIndex?.let { index -> posts.getOrNull(index) }
     val backgroundBlur = if (selectedPost != null) 10.dp else 0.dp
+    val selectedAuthorFriend = uiState.selectedAuthorId?.let { authorId ->
+        posts.find { it.authorId == authorId }?.let { post ->
+            ProfileFriendUi(
+                id = post.authorId,
+                username = post.author,
+                role = when (post.role) {
+                    FeedAuthorRole.TEACHER -> ProfileRole.TEACHER
+                    FeedAuthorRole.STUDENT -> ProfileRole.STUDENT
+                }
+            )
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -113,6 +131,9 @@ fun FeedScreen(
                                 onReportClick = {
                                     onReportClick(index)
                                 },
+                                onAuthorClick = {
+                                    onAuthorClick(post.authorId)
+                                },
                                 isStarClicked = isStarred,
                                 isReported = isReported
                             )
@@ -162,7 +183,17 @@ fun FeedScreen(
                     },
                     onCommentSubmit = { comment ->
                         onCommentSubmit(selectedPostIndex, comment)
+                    },
+                    onAuthorClick = {
+                        onAuthorClick(selectedPost.authorId)
                     }
+                )
+            }
+
+            if (selectedAuthorFriend != null) {
+                ProfilePublicDialog(
+                    friend = selectedAuthorFriend,
+                    onDismissRequest = onAuthorProfileDismiss
                 )
             }
         }

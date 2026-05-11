@@ -21,7 +21,7 @@ object NavDestinations {
     val topBarBackButtonScreens = setOf(
         NavRoutes.PUBLISH,
         NavRoutes.CART,
-        NavRoutes.PUBLIC_PROFILE
+        NavRoutes.NOTIFICATIONS
     )
 
     // Pantallas en las que se muestra acción de carrito en TopBar.

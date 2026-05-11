@@ -13,9 +13,7 @@ object NavRoutes {
     const val MESSAGES = "messages/{$COURSE_ID_ARG}"
     const val CART = "cart"
     const val PROFILE = "profile"
-    const val USER_ID_ARG = "userId"
-    const val PUBLIC_PROFILE = "profile/{$USER_ID_ARG}"
+    const val NOTIFICATIONS = "notifications"
 
     fun messages(courseId: String) = "messages/$courseId"
-    fun publicProfile(userId: String) = "profile/$userId"
 }

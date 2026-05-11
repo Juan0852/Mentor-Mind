@@ -3,6 +3,7 @@ package com.mentormindapp.mentormind.ui.components.feedPostCard
 import com.mentormindapp.mentormind.ui.components.courseTimeline.CourseClassUiModel
 
 data class FeedPostUi(
+    val authorId: Long = 0L,
     val author: String,
     val role: FeedAuthorRole,
     val timeAgo: String,
