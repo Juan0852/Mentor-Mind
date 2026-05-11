@@ -8,8 +8,10 @@ import com.mentormindapp.mentormind.domain.model.AppError
 import com.mentormindapp.mentormind.domain.model.AppResult
 import com.mentormindapp.mentormind.domain.model.CourseClass
 import com.mentormindapp.mentormind.domain.model.CourseClassType
+import com.mentormindapp.mentormind.domain.model.PostCategory
 import com.mentormindapp.mentormind.domain.model.RunDay
 import com.mentormindapp.mentormind.domain.repository.CourseRepository
+import com.mentormindapp.mentormind.domain.repository.PostRepository
 import com.mentormindapp.mentormind.ui.screens.publish.enums.PublishCategory
 import com.mentormindapp.mentormind.ui.screens.publish.enums.PublishPostType
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -21,7 +23,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class PublishViewModel(
-    private val courseRepository: CourseRepository
+    private val courseRepository: CourseRepository,
+    private val postRepository: PostRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PublishUiState())
@@ -189,21 +192,29 @@ class PublishViewModel(
 
         if (!canPublish) return false
 
-        if (!form.isCourseAnnouncement) {
-            return true
-        }
-
         viewModelScope.launch {
-            when (val result = courseRepository.createCourse(
-                title = form.title,
-                description = form.description,
-                imageUrl = form.imageUrl.takeIf { it.isNotBlank() },
-                price = form.price.toDoubleOrNull() ?: 0.0,
-                maxParticipants = form.maxParticipants.toIntOrNull() ?: 0,
-                classes = form.courseClasses.mapIndexed { index, courseClass ->
-                    courseClass.toDomain(orderIndex = index + 1)
-                }
-            )) {
+            val result = if (form.isCourseAnnouncement) {
+                courseRepository.createCourse(
+                    title = form.title,
+                    description = form.description,
+                    imageUrl = form.imageUrl.takeIf { it.isNotBlank() },
+                    price = form.price.toDoubleOrNull() ?: 0.0,
+                    maxParticipants = form.maxParticipants.toIntOrNull() ?: 0,
+                    classes = form.courseClasses.mapIndexed { index, courseClass ->
+                        courseClass.toDomain(orderIndex = index + 1)
+                    }
+                )
+            } else {
+                val category = form.category?.toPostCategory() ?: PostCategory.GENERAL
+                postRepository.createCommunityPost(
+                    title = form.title,
+                    body = form.description,
+                    imageUrl = form.imageUrl.takeIf { it.isNotBlank() },
+                    category = category
+                )
+            }
+
+            when (result) {
                 is AppResult.Success -> {
                     _uiState.update { state -> state.copy(isPublishing = false) }
                     _events.emit(PublishUiEvent.NavigateAfterPublish)
@@ -276,13 +287,29 @@ class PublishViewModel(
     }
 
     companion object {
-        fun factory(courseRepository: CourseRepository): ViewModelProvider.Factory {
+        fun factory(
+            courseRepository: CourseRepository,
+            postRepository: PostRepository
+        ): ViewModelProvider.Factory {
             return object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return PublishViewModel(courseRepository) as T
+                    return PublishViewModel(
+                        courseRepository = courseRepository,
+                        postRepository = postRepository
+                    ) as T
                 }
             }
         }
+    }
+}
+
+private fun PublishCategory.toPostCategory(): PostCategory {
+    return when (this) {
+        PublishCategory.GENERAL -> PostCategory.GENERAL
+        PublishCategory.ACHIEVEMENT -> PostCategory.ACHIEVEMENT
+        PublishCategory.QUESTION -> PostCategory.QUESTION
+        PublishCategory.PROJECT -> PostCategory.PROJECT
+        PublishCategory.RESOURCE -> PostCategory.RESOURCE
     }
 }

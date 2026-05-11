@@ -6,10 +6,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mentormindapp.mentormind.domain.repository.CourseRepository
+import com.mentormindapp.mentormind.domain.repository.PostRepository
 
 @Composable
 fun PublishRoute(
     courseRepository: CourseRepository,
+    postRepository: PostRepository,
     onBackClick: () -> Unit = {},
     onCartClick: () -> Unit = {},
     onPublishClick: () -> Unit = {},
@@ -20,7 +22,10 @@ fun PublishRoute(
     onProfileClick: () -> Unit = {}
 ) {
     val viewModel: PublishViewModel = viewModel(
-        factory = PublishViewModel.factory(courseRepository)
+        factory = PublishViewModel.factory(
+            courseRepository = courseRepository,
+            postRepository = postRepository
+        )
     )
     val uiState by viewModel.uiState.collectAsState()
 

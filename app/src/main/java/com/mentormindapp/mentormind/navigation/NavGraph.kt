@@ -121,7 +121,6 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.FEED) {
-            // TODO(unfinished): Conectar feed con datos reales paginados desde backend.
             FeedRoute(
                 postRepository = appContainer.postRepository,
                 onCartClick = {
@@ -143,9 +142,9 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.PUBLISH) {
-            // TODO(unfinished): Conectar comunidad con POST /posts y cursos con POST /courses.
             PublishRoute(
                 courseRepository = appContainer.courseRepository,
+                postRepository = appContainer.postRepository,
                 onBackClick = {
                     navController.popBackStack()
                 },
@@ -173,7 +172,6 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.COURSES) {
-            // TODO(unfinished): Conectar catálogo real con cursos publicados desde backend.
             CoursesRoute(
                 courseRepository = appContainer.courseRepository,
                 onCartClick = {
