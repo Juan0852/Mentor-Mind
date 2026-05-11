@@ -11,9 +11,12 @@ data class LoginRequestDto(
 
 @Serializable
 data class RegisterRequestDto(
-    val fullName: String,
+    val username: String,
     val email: String,
-    val password: String
+    val password: String,
+    val profileImageUrl: String? = null,
+    val rol: String? = null,
+    val programmingLanguages: List<String>? = null
 )
 
 @Serializable
@@ -24,6 +27,6 @@ data class AuthSessionResponseDto(
     val token: String? = null,
     @SerialName("refreshToken")
     val refreshToken: String? = null,
-    @SerialName("userId")
+    @SerialName("id")
     val userId: Long? = null
 )
