@@ -3,6 +3,8 @@ package com.mentormindapp.mentormind.ui.screens.profile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.mentormindapp.mentormind.data.mapper.ui.toProfileFriendUi
+import com.mentormindapp.mentormind.data.mapper.ui.toProfilePostUi
 import com.mentormindapp.mentormind.data.mapper.ui.toProfileUi
 import com.mentormindapp.mentormind.domain.model.AppError
 import com.mentormindapp.mentormind.domain.model.AppResult
@@ -37,13 +39,15 @@ class ProfileViewModel(
             when (val result = profileRepository.getMyProfile()) {
                 is AppResult.Success -> {
                     isUsingSeederFallback = false
+                    val profile = result.data.toProfileUi()
                     _uiState.update { state ->
                         state.copy(
                             isLoading = false,
-                            profile = result.data.toProfileUi(),
+                            profile = profile,
                             errorType = null
                         )
                     }
+                    refreshOwnProfileSocialDetails(profile.id)
                 }
 
                 is AppResult.Error -> {
@@ -121,13 +125,15 @@ class ProfileViewModel(
         viewModelScope.launch {
             when (val result = profileRepository.getPublicProfile(friendId)) {
                 is AppResult.Success -> {
+                    val publicProfile = result.data.toProfileUi()
                     _uiState.update { state ->
                         state.copy(
-                            selectedPublicProfile = result.data.toProfileUi(),
+                            selectedPublicProfile = publicProfile,
                             isPublicProfileLoading = false,
                             publicProfileError = null
                         )
                     }
+                    refreshPublicProfileSocialDetails(publicProfile.id)
                 }
 
                 is AppResult.Error -> {
@@ -305,6 +311,56 @@ class ProfileViewModel(
                 originalEditProfileImageUrl = "",
                 editProfileImageCrop = ImageCropUiModel.Default,
                 originalEditProfileImageCrop = ImageCropUiModel.Default
+            )
+        }
+    }
+
+    private suspend fun refreshOwnProfileSocialDetails(userId: Long) {
+        val friendsResult = profileRepository.getMyFriends()
+        val postsResult = profileRepository.getUserPosts(userId)
+
+        _uiState.update { state ->
+            val profile = state.profile ?: return@update state
+            state.copy(
+                profile = profile.copy(
+                    friends = when (friendsResult) {
+                        is AppResult.Success -> friendsResult.data.map { friend -> friend.toProfileFriendUi() }
+                        is AppResult.Error -> profile.friends
+                    },
+                    friendsCount = when (friendsResult) {
+                        is AppResult.Success -> friendsResult.data.size
+                        is AppResult.Error -> profile.friendsCount
+                    },
+                    posts = when (postsResult) {
+                        is AppResult.Success -> postsResult.data.map { post -> post.toProfilePostUi() }
+                        is AppResult.Error -> profile.posts
+                    }
+                )
+            )
+        }
+    }
+
+    private suspend fun refreshPublicProfileSocialDetails(userId: Long) {
+        val friendsResult = profileRepository.getUserFriends(userId)
+        val postsResult = profileRepository.getUserPosts(userId)
+
+        _uiState.update { state ->
+            val publicProfile = state.selectedPublicProfile ?: return@update state
+            state.copy(
+                selectedPublicProfile = publicProfile.copy(
+                    friends = when (friendsResult) {
+                        is AppResult.Success -> friendsResult.data.map { friend -> friend.toProfileFriendUi() }
+                        is AppResult.Error -> publicProfile.friends
+                    },
+                    friendsCount = when (friendsResult) {
+                        is AppResult.Success -> friendsResult.data.size
+                        is AppResult.Error -> publicProfile.friendsCount
+                    },
+                    posts = when (postsResult) {
+                        is AppResult.Success -> postsResult.data.map { post -> post.toProfilePostUi() }
+                        is AppResult.Error -> publicProfile.posts
+                    }
+                )
             )
         }
     }
