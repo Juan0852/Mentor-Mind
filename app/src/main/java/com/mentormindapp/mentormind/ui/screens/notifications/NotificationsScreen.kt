@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,36 +39,60 @@ import com.mentormindapp.mentormind.ui.theme.Spacing
 fun NotificationsScreen(
     uiState: NotificationsUiState,
     onBackClick: () -> Unit = {},
-    onNotificationClick: (Long) -> Unit = {}
+    onNotificationClick: (Long) -> Unit = {},
+    onMarkAllAsRead: () -> Unit = {}
 ) {
     Scaffold(
         topBar = {
             AppTopBar(
                 title = "Notificaciones",
                 showBackButton = true,
-                onBackClicked = onBackClick
+                onBackClicked = onBackClick,
+                actions = {
+                    if (uiState.unreadCount > 0) {
+                        TextButton(onClick = onMarkAllAsRead) {
+                            Text(text = "Leer todas")
+                        }
+                    }
+                }
             )
         }
     ) { innerPadding ->
-        if (uiState.notifications.isEmpty()) {
-            NotificationsEmptyState(
-                modifier = Modifier.padding(innerPadding)
-            )
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                verticalArrangement = Arrangement.spacedBy(Spacing.S)
-            ) {
-                items(
-                    items = uiState.notifications,
-                    key = { it.id }
-                ) { notification ->
-                    NotificationItem(
-                        notification = notification,
-                        onClick = { onNotificationClick(notification.id) }
-                    )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            when {
+                uiState.isLoading && uiState.notifications.isEmpty() -> {
+                    NotificationsLoadingState()
+                }
+
+                uiState.notifications.isEmpty() -> {
+                    NotificationsEmptyState()
+                }
+
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.S)
+                    ) {
+                        if (uiState.error != null) {
+                            item {
+                                NotificationsErrorBanner(error = uiState.error)
+                            }
+                        }
+
+                        items(
+                            items = uiState.notifications,
+                            key = { it.id }
+                        ) { notification ->
+                            NotificationItem(
+                                notification = notification,
+                                onClick = { onNotificationClick(notification.id) }
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -143,6 +168,32 @@ private fun NotificationItem(
             )
         }
     }
+}
+
+@Composable
+private fun NotificationsLoadingState() {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "Cargando notificaciones...",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun NotificationsErrorBanner(error: String) {
+    Text(
+        text = error,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Spacing.M, vertical = Spacing.S),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.error
+    )
 }
 
 @Composable

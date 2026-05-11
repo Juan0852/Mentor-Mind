@@ -287,8 +287,8 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.NOTIFICATIONS) {
-            // TODO(unfinished): Conectar notificaciones con endpoint real.
             NotificationsRoute(
+                notificationRepository = appContainer.notificationRepository,
                 onBackClick = {
                     navController.popBackStack()
                 }
