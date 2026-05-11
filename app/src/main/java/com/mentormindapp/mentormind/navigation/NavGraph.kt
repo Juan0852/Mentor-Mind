@@ -212,9 +212,9 @@ fun AppNavGraph(
         ) { backStackEntry ->
             val courseId = backStackEntry.arguments?.getString(NavRoutes.COURSE_ID_ARG).orEmpty()
 
-            // TODO(unfinished): Conectar sala real del curso con endpoints de mensajes.
             MessagesRoute(
                 courseId = courseId,
+                messageRepository = appContainer.messageRepository,
                 onBackClick = {
                     navController.popBackStack()
                 }

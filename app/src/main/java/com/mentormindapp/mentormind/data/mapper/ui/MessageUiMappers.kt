@@ -13,6 +13,7 @@ fun Message.toCourseMessageUiModel(): CourseMessageUiModel {
         timeLabel = createdAt.toTimeLabel(),
         avatarRes = UiFallbackResources.messageAvatar(isTeacher),
         isMine = isMine,
-        isAuthorTeacher = isTeacher
+        isAuthorTeacher = isTeacher,
+        isPinned = isPinned
     )
 }
