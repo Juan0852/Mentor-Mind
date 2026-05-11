@@ -41,7 +41,7 @@ fun AppNavGraph(
     ) {
 
         composable(NavRoutes.SPLASH) {
-            // TODO(unfinished): Persistir onboarding completado.
+            // TODO(unfinished): Leer onboarding completado desde almacenamiento local.
             SplashRoute(
                 authRepository = appContainer.authRepository,
                 onNavigate = { destination ->
@@ -67,7 +67,7 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.ONBOARDING) {
-            // TODO(unfinished): Persistir onboarding completado antes de navegar.
+            // TODO(unfinished): Guardar onboarding completado antes de navegar a login.
             OnboardingScreen(
                 onFinish = {
                     navController.navigate(NavRoutes.LOGIN) {
@@ -104,7 +104,7 @@ fun AppNavGraph(
         }
 
         composable(NavRoutes.REGISTER_ROLE) {
-            // TODO(unfinished): Persistir selección de rol y adjuntos en backend.
+            // TODO(unfinished): Persistir rol y adjuntos cuando exista contrato de completar perfil.
             RegisterRoleRoute(
                 onStudentClick = {
                     // La navegación final se hace con el botón "Continuar".
