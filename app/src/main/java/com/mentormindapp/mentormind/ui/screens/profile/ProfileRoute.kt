@@ -16,7 +16,8 @@ fun ProfileRoute(
     onNotificationsClick: () -> Unit = {},
     onProfileClick: () -> Unit = {},
     onEditProfileClick: () -> Unit = {},
-    onUnauthorized: () -> Unit = {}
+    onUnauthorized: () -> Unit = {},
+    onLogoutClick: () -> Unit = {}
 ) {
     val viewModel: ProfileViewModel = viewModel()
     val uiState by viewModel.uiState.collectAsState()
@@ -47,6 +48,7 @@ fun ProfileRoute(
         onEditProfileImageClick = viewModel::onEditProfileImageClicked,
         onEditProfileImageSelected = viewModel::onEditProfileImageSelected,
         onEditProfileImageCropChanged = viewModel::onEditProfileImageCropChanged,
-        onSaveProfileChanges = viewModel::onSaveProfileChanges
+        onSaveProfileChanges = viewModel::onSaveProfileChanges,
+        onLogoutClick = onLogoutClick
     )
 }

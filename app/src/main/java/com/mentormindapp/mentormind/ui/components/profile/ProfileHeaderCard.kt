@@ -80,10 +80,17 @@ fun ProfileHeaderCard(
                             color = MaterialTheme.colorScheme.tertiary
                         )
                     }
+                    if (!profile.description.isNullOrBlank()) {
+                        Text(
+                            text = profile.description,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                     Text(
                         text = profile.email,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.outline
                     )
                 }
             }

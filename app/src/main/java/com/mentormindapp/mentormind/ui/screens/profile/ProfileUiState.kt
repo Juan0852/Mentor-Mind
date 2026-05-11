@@ -26,6 +26,7 @@ data class ProfileUi(
     val username: String,
     val email: String,
     val imageUrl: String?,
+    val description: String? = null,
     val role: ProfileRole,
     val points: Int,
     val medal: ProfileMedal,
@@ -40,6 +41,7 @@ data class ProfileUi(
     val coursesPublished: Int,
     val questionsCount: Int,
     val projectsCount: Int,
+    val isOwnProfile: Boolean = true,
     val isActive: Boolean = true
 ) {
     val initials: String

@@ -4,12 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -53,7 +55,8 @@ fun ProfileScreen(
     onEditProfileImageClick: () -> Unit = {},
     onEditProfileImageSelected: (String) -> Unit = {},
     onEditProfileImageCropChanged: (ImageCropUiModel) -> Unit = {},
-    onSaveProfileChanges: () -> Unit = {}
+    onSaveProfileChanges: () -> Unit = {},
+    onLogoutClick: () -> Unit = {}
 ) {
     val profile = uiState.profile
     val errorType = uiState.errorType
@@ -84,8 +87,10 @@ fun ProfileScreen(
                 )
                 profile != null -> ProfileContent(
                     profile = profile,
+                    isOwnProfile = profile.isOwnProfile,
                     onEditProfileClick = onEditProfileClick,
-                    onViewAllFriendsClick = onViewAllFriendsClick
+                    onViewAllFriendsClick = onViewAllFriendsClick,
+                    onLogoutClick = onLogoutClick
                 )
                 else -> Unit
             }
@@ -148,8 +153,10 @@ fun ProfileScreen(
 @Composable
 private fun ProfileContent(
     profile: ProfileUi,
+    isOwnProfile: Boolean,
     onEditProfileClick: () -> Unit,
-    onViewAllFriendsClick: () -> Unit
+    onViewAllFriendsClick: () -> Unit,
+    onLogoutClick: () -> Unit
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -206,6 +213,21 @@ private fun ProfileContent(
         } else {
             items(profile.posts) { post ->
                 ProfilePostSummaryCard(post = post)
+            }
+        }
+
+        if (isOwnProfile) {
+            item {
+                TextButton(
+                    onClick = onLogoutClick,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Cerrar sesión",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
             }
         }
     }

@@ -243,6 +243,11 @@ fun AppNavGraph(
                     navController.navigate(NavRoutes.LOGIN) {
                         popUpTo(NavRoutes.FEED) { inclusive = true }
                     }
+                },
+                onLogoutClick = {
+                    navController.navigate(NavRoutes.LOGIN) {
+                        popUpTo(NavRoutes.FEED) { inclusive = true }
+                    }
                 }
             )
         }
