@@ -22,7 +22,7 @@ MentorMind es una red social educativa para estudiantes y profesores de programa
 
 Es el proyecto final del ciclo de Desarrollo de Aplicaciones Multiplataforma (DAM).
 
-| | |
+| Indicador | Detalle |
 |:--|:--|
 | **Código** | 214 archivos Kotlin, unas 17.000 líneas |
 | **Pantallas** | 10 flujos, cada uno con su `ViewModel` y su estado |
